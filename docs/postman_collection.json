@@ -183,7 +183,7 @@
             "description": "Case-insensitive duplicate detection.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"full_name\": \"Ananya Ramanathan\",\n  \"email\": \"ANANYA.R-29@scds.saiuniversity.edu.in\",\n  \"password\": \"Student@123\",\n  \"student_id\": \"SCDS2025014\",\n  \"phone\": \"+91-9840033003\"\n}",
+              "raw": "{\n  \"full_name\": \"Ananya Ramanathan\",\n  \"email\": \"{{uniqueEmail}}\",\n  \"password\": \"Student@123\",\n  \"student_id\": \"SCDS2025014\",\n  \"phone\": \"+91-9840033003\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -329,7 +329,7 @@
             "description": "Successful login; refreshes {{token}}.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"ananya.r-29@scds.saiuniversity.edu.in\",\n  \"password\": \"Student@123\"\n}",
+              "raw": "{\n  \"email\": \"{{uniqueEmail}}\",\n  \"password\": \"Student@123\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -376,7 +376,7 @@
             "description": "Failed login returns a generic message (no user enumeration).",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"ananya.r-29@scds.saiuniversity.edu.in\",\n  \"password\": \"wrong-password\"\n}",
+              "raw": "{\n  \"email\": \"{{uniqueEmail}}\",\n  \"password\": \"wrong-password\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -474,7 +474,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test(\"Returns the logged-in user\", function () { const j = pm.response.json(); pm.expect(Boolean(j.user.email === 'ananya.r-29@scds.saiuniversity.edu.in')).to.be.true; });"
+                  "pm.test(\"Returns the logged-in user\", function () { const j = pm.response.json(); pm.expect(Boolean(j.user.email === pm.variables.get('uniqueEmail'))).to.be.true; });"
                 ]
               }
             }
