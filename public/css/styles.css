@@ -67,7 +67,6 @@ img {
   padding: 0 1.25rem;
 }
 
-/* Navbar */
 .navbar {
   background-color: var(--surface);
   border-bottom: 1px solid var(--border);
@@ -157,7 +156,6 @@ img {
   border-radius: 999px;
 }
 
-/* Buttons */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -231,7 +229,6 @@ img {
   font-size: 0.82rem;
 }
 
-/* Hero Section */
 .hero {
   background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 65%, #2563eb 100%);
   color: #ffffff;
@@ -301,7 +298,6 @@ img {
   color: #e0e7ff;
 }
 
-/* Main Content Layout */
 main {
   flex: 1;
   padding: 2rem 0 3.5rem;
@@ -326,7 +322,6 @@ main {
   font-size: 0.95rem;
 }
 
-/* Filter Bar */
 .filter-panel {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -354,7 +349,6 @@ main {
   gap: 0.75rem;
 }
 
-/* Form Elements */
 .form-group {
   display: flex;
   flex-direction: column;
@@ -390,7 +384,6 @@ textarea.form-control {
   min-height: 95px;
 }
 
-/* Cards Grid */
 .items-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
@@ -549,7 +542,6 @@ textarea.form-control {
   align-items: center;
 }
 
-/* Auth & Form Containers */
 .form-card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -577,7 +569,6 @@ textarea.form-control {
   gap: 1.1rem;
 }
 
-/* Alerts & Duplicate Warning Banner */
 .alert {
   padding: 0.85rem 1rem;
   border-radius: var(--radius-sm);
@@ -638,7 +629,6 @@ textarea.form-control {
   font-size: 0.85rem;
 }
 
-/* Dashboard KPIs & Tables */
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -720,7 +710,6 @@ tr:hover td {
   flex-wrap: wrap;
 }
 
-/* Modal */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -764,7 +753,6 @@ tr:hover td {
   color: var(--text-muted);
 }
 
-/* Demo credentials box */
 .demo-box {
   margin-top: 1.25rem;
   padding: 0.9rem;
@@ -778,7 +766,6 @@ tr:hover td {
   color: var(--text-main);
 }
 
-/* Empty & Loading States */
 .empty-state {
   text-align: center;
   padding: 3rem 1.5rem;
@@ -788,7 +775,6 @@ tr:hover td {
   color: var(--text-muted);
 }
 
-/* Footer */
 footer {
   background: var(--surface);
   border-top: 1px solid var(--border);
@@ -806,7 +792,6 @@ footer {
   gap: 0.75rem;
 }
 
-/* Responsive Breakpoints */
 @media (max-width: 960px) {
   .hero-grid {
     grid-template-columns: 1fr;

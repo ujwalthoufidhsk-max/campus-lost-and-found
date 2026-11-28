@@ -1,16 +1,3 @@
-#!/usr/bin/env node
-/**
- * Creates the Campus Lost and Found tables in Supabase and loads the sample
- * data - without opening the Supabase SQL editor.
- *
- *   node scripts/init-db.js          # asks for confirmation, then runs
- *   node scripts/init-db.js --yes    # no prompt
- *   node scripts/init-db.js --dry-run
- *
- * Requires DATABASE_URL in .env (the "Session pooler" or "Direct" connection
- * string from Supabase -> Connect).
- */
-
 require('dotenv').config();
 
 const fs = require('fs');

@@ -7,9 +7,6 @@ import {
   escapeHtml
 } from './api.js';
 
-/**
- * Renders dynamic navigation links & user authentication controls
- */
 export function initNavbar() {
   const navAuthContainer = document.getElementById('nav-auth');
   const adminNavLink = document.getElementById('nav-admin-link');
@@ -48,9 +45,6 @@ export function initNavbar() {
   }
 }
 
-/**
- * Enforces authenticated access on protected frontend pages
- */
 export function requireAuth(options = { adminOnly: false }) {
   const token = getToken();
   const user = getStoredUser();
@@ -69,9 +63,6 @@ export function requireAuth(options = { adminOnly: false }) {
   return user;
 }
 
-/**
- * Handles Login form submission on login.html
- */
 function initLoginForm() {
   const loginForm = document.getElementById('login-form');
   if (!loginForm) return;
@@ -99,7 +90,7 @@ function initLoginForm() {
 
       const params = new URLSearchParams(window.location.search);
       const redirect = params.get('redirect');
-      // Only ever follow a same-origin path, never an absolute or protocol-relative URL
+      
       if (redirect && redirect.startsWith('/') && !redirect.startsWith('//')) {
         window.location.href = redirect;
       } else if (data.user.role === 'admin') {
@@ -116,9 +107,6 @@ function initLoginForm() {
   });
 }
 
-/**
- * Handles Registration form submission on register.html
- */
 function initRegisterForm() {
   const registerForm = document.getElementById('register-form');
   if (!registerForm) return;

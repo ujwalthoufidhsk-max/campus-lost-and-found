@@ -8,9 +8,6 @@ import {
 
 let currentItems = [];
 
-/**
- * Loads campus statistics into the hero tiles on index.html
- */
 async function loadCampusStats() {
   const statsContainer = document.getElementById('hero-stats');
   if (!statsContainer) return;
@@ -41,9 +38,6 @@ async function loadCampusStats() {
   }
 }
 
-/**
- * Builds HTML card for a single lost/found item
- */
 function renderItemCard(item, currentUser) {
   const isOwner = currentUser && item.user_id === currentUser.id;
   const canClaim = item.status !== 'resolved' && !isOwner;
@@ -88,9 +82,6 @@ function renderItemCard(item, currentUser) {
   `;
 }
 
-/**
- * Fetches filtered and date-sorted items from /api/items
- */
 async function fetchAndRenderItems() {
   const grid = document.getElementById('items-grid');
   const countLabel = document.getElementById('results-count');
@@ -136,9 +127,6 @@ async function fetchAndRenderItems() {
   }
 }
 
-/**
- * Opens Item Details modal or Claim Submission modal
- */
 function setupModals() {
   const claimModal = document.getElementById('claim-modal');
   const detailModal = document.getElementById('detail-modal');

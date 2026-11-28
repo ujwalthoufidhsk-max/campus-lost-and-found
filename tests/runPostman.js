@@ -1,9 +1,3 @@
-/**
- * Runs the Postman collection against the real Express app using the
- * in-memory database stand-in, and prints a summary.
- *
- *   node tests/runPostman.js
- */
 process.env.PORT = '3998';
 process.env.SUPABASE_URL = 'https://test.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-key';

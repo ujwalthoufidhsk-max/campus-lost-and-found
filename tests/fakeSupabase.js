@@ -1,9 +1,3 @@
-/**
- * Minimal in-memory stand-in for @supabase/supabase-js.
- * Used only by the automated integration test so the API can be verified
- * without touching the live database.
- */
-
 let tables = { users: [], items: [], claims: [] };
 let seq = 0;
 const uid = () => `00000000-0000-4000-8000-${String(++seq).padStart(12, '0')}`;
@@ -13,7 +7,6 @@ function reset() {
   seq = 0;
 }
 
-// Very small relationship resolver: "reporter:user_id" / "item:item_id"
 function project(row, selectStr) {
   if (!row) return row;
   const trimmed = (selectStr || '*').trim();
@@ -30,7 +23,7 @@ function project(row, selectStr) {
 function resolveRow(tableName, row, selectStr) {
   if (!row) return row;
   const out = { ...row };
-  // Honour the embedded column list, e.g. reporter:user_id (id, full_name)
+  
   const relRe = /(\w+):(\w+)\s*\(([^)]*)\)/g;
   let m;
   while ((m = relRe.exec(selectStr)) !== null) {

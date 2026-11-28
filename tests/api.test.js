@@ -1,11 +1,3 @@
-/**
- * Integration test for the Campus Lost and Found REST API.
- * Runs the real Express app against an in-memory Supabase stand-in,
- * so every route, guard and workflow is exercised without a live database.
- *
- * Usage:  npm test
- */
-
 process.env.PORT = '3999';
 process.env.SUPABASE_URL = 'https://test.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-key';
@@ -14,7 +6,6 @@ process.env.JWT_SECRET = 'test-secret';
 const path = require('path');
 const fake = require('./fakeSupabase');
 
-// Inject the fake client in place of server/config/supabase.js
 const configPath = path.resolve(__dirname, '..', 'server', 'config', 'supabase.js');
 require.cache[configPath] = {
   id: configPath,
@@ -58,11 +49,10 @@ async function call(method, url, { body, token, form } = {}) {
 }
 
 async function main() {
-  // Boot the real server (server.js calls app.listen on require)
+  
   require('../server/server.js');
   await new Promise((r) => setTimeout(r, 400));
 
-  // Seed an admin account directly in the fake store
   const bcrypt = require('bcryptjs');
   const adminHash = await bcrypt.hash('Admin@123', 4);
   fake._tables().users.push({

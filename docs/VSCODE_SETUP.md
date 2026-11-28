@@ -223,7 +223,7 @@ No code change needed — the app detects the bucket and uses it.
 npm test
 ```
 
-Expected: `RESULT: 46 passed, 0 failed`.
+Expected: `RESULT: 57 passed, 0 failed`.
 
 ```bash
 npm run test:postman
@@ -372,7 +372,7 @@ Render redeploys automatically on every push.
 | `npm install` | Reads `package.json`, downloads the listed libraries into `node_modules` |
 | `npm run db:init` | Reads `DATABASE_URL`, connects to your Supabase Postgres, executes `database/schema.sql` then `database/seed.sql` as plain SQL, then counts the rows and verifies the bcrypt passwords |
 | `npm start` | Runs `server/server.js` — Express serves the API under `/api/*` and the static files in `public/` |
-| `npm test` | Starts the same Express app with an in-memory database and fires 46 assertions at it |
+| `npm test` | Starts the same Express app with an in-memory database and fires 57 assertions at it |
 | `npm run test:postman` | Runs `docs/postman_collection.json` with Newman — 31 requests, 70 assertions |
 | `git push` | Uploads your commits to GitHub; Render watches that branch and redeploys |
 

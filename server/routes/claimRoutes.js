@@ -7,15 +7,10 @@ const router = express.Router();
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const isUuid = (v) => typeof v === 'string' && UUID_RE.test(v);
 
-/** Turns a Postgres unique-violation into a 409 instead of a 500. */
 function isUniqueViolation(error) {
   return error && (error.code === '23505' || /duplicate key/i.test(error.message || ''));
 }
 
-/**
- * POST /api/claims
- * Submits a new ownership/recovery claim on a lost or found item
- */
 router.post('/', authenticateToken, async (req, res, next) => {
   try {
     const { item_id, proof_details, contact_info } = req.body;
@@ -52,7 +47,6 @@ router.post('/', authenticateToken, async (req, res, next) => {
       });
     }
 
-    // Verify item exists and is open for claims
     const { data: item, error: itemError } = await supabase
       .from('items')
       .select('id, user_id, title, status')
@@ -82,7 +76,6 @@ router.post('/', authenticateToken, async (req, res, next) => {
       });
     }
 
-    // Check if user already submitted a claim for this item
     const { data: existingClaim, error: dupError } = await supabase
       .from('claims')
       .select('id')
@@ -123,7 +116,6 @@ router.post('/', authenticateToken, async (req, res, next) => {
       throw insertError;
     }
 
-    // Move item status from 'open' -> 'claimed' when a claim is submitted
     if (item.status === 'open') {
       await supabase
         .from('items')
@@ -141,13 +133,9 @@ router.post('/', authenticateToken, async (req, res, next) => {
   }
 });
 
-/**
- * GET /api/claims/my
- * Lists claims submitted by the logged-in user AND claims received on their reported items
- */
 router.get('/my', authenticateToken, async (req, res, next) => {
   try {
-    // 1. Claims submitted by this user
+    
     const { data: submittedClaims, error: subError } = await supabase
       .from('claims')
       .select(`
@@ -168,7 +156,6 @@ router.get('/my', authenticateToken, async (req, res, next) => {
 
     if (subError) throw subError;
 
-    // 2. Claims received on items owned by this user
     const { data: userItems, error: itemsError } = await supabase
       .from('items')
       .select('id')
@@ -204,10 +191,6 @@ router.get('/my', authenticateToken, async (req, res, next) => {
   }
 });
 
-/**
- * GET /api/claims
- * Admin-only endpoint to inspect all claims across the campus
- */
 router.get('/', authenticateToken, requireAdmin, async (req, res, next) => {
   try {
     const { status } = req.query;
@@ -252,13 +235,6 @@ router.get('/', authenticateToken, requireAdmin, async (req, res, next) => {
   }
 });
 
-/**
- * PATCH /api/claims/:id/status
- * Approve or reject a claim (allowed for item owner or admin).
- * Automatically updates item status:
- *   - approved -> item becomes 'resolved' (and other pending claims are rejected)
- *   - rejected -> if no other pending/approved claims remain, item reverts to 'open'
- */
 router.patch('/:id/status', authenticateToken, async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -328,7 +304,6 @@ router.patch('/:id/status', authenticateToken, async (req, res, next) => {
         .update({ status: 'resolved' })
         .eq('id', claim.item_id);
 
-      // Any other claim still outstanding on this item can no longer succeed.
       await supabase
         .from('claims')
         .update({
@@ -347,8 +322,6 @@ router.patch('/:id/status', authenticateToken, async (req, res, next) => {
 
       if (remainingError) throw remainingError;
 
-      // Only reopen an item that was still awaiting a decision; never undo a
-      // recovery that was already completed.
       const itemStatus = claim.item && claim.item.status;
       if ((!remainingClaims || remainingClaims.length === 0) && itemStatus !== 'resolved') {
         await supabase

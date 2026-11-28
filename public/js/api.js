@@ -1,8 +1,3 @@
-/**
- * Reusable Fetch API client for Sai University Lost & Found Portal.
- * Uses relative paths (/api/...) so it works seamlessly locally and on Render.
- */
-
 const TOKEN_KEY = 'sai_lf_token';
 const USER_KEY = 'sai_lf_user';
 
@@ -30,9 +25,6 @@ export function clearAuthSession() {
   localStorage.removeItem(USER_KEY);
 }
 
-/**
- * Core HTTP request wrapper with automatic JWT Authorization header
- */
 export async function apiRequest(endpoint, options = {}) {
   const token = getToken();
   const headers = { ...(options.headers || {}) };
@@ -60,7 +52,7 @@ export async function apiRequest(endpoint, options = {}) {
 
   if (response.status === 401) {
     clearAuthSession();
-    // A dead session should not leave the user staring at empty tables
+    
     const onAuthPage = /\/(login|register)\.html$/.test(window.location.pathname);
     if (!onAuthPage && !endpoint.startsWith('/api/auth/login')) {
       const back = encodeURIComponent(window.location.pathname + window.location.search);
@@ -75,9 +67,6 @@ export async function apiRequest(endpoint, options = {}) {
   return data;
 }
 
-/**
- * Escapes HTML special characters to prevent XSS when rendering user content
- */
 export function escapeHtml(str) {
   if (str === null || str === undefined) return '';
   return String(str)
@@ -88,9 +77,6 @@ export function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
-/**
- * Formats ISO date string into a readable campus format (e.g., 28 Nov 2026)
- */
 export function formatDate(dateString) {
   if (!dateString) return 'N/A';
   const date = new Date(dateString);

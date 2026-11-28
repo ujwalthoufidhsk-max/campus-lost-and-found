@@ -4,16 +4,12 @@ const JWT_SECRET = process.env.JWT_SECRET || 'sai_university_lost_and_found_supe
 
 if (!process.env.JWT_SECRET) {
   if (process.env.NODE_ENV === 'production') {
-    // Refuse to run in production with a secret that is public in the repository.
+    
     throw new Error('JWT_SECRET must be set in production. Refusing to start with the development default.');
   }
   console.warn('[WARNING] JWT_SECRET is not set in .env - using an insecure development default.');
 }
 
-/**
- * Verifies the Bearer JWT token from the Authorization header
- * and attaches the decoded user payload to req.user.
- */
 function authenticateToken(req, res, next) {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.startsWith('Bearer ')
@@ -39,10 +35,6 @@ function authenticateToken(req, res, next) {
   }
 }
 
-/**
- * Restricts route access exclusively to users with role === 'admin'.
- * Must be chained after authenticateToken.
- */
 function requireAdmin(req, res, next) {
   if (!req.user || req.user.role !== 'admin') {
     return res.status(403).json({

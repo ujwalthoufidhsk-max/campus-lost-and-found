@@ -12,9 +12,6 @@ const claimRoutes = require('./routes/claimRoutes');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Core Middleware
-// Same-origin requests need no CORS header at all; an optional comma-separated
-// ALLOWED_ORIGINS lets a separate frontend origin call the API.
 const allowedOrigins = (process.env.ALLOWED_ORIGINS || '')
   .split(',')
   .map((o) => o.trim())
@@ -26,10 +23,6 @@ app.use(cors({
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-/**
- * Verifies the database connection and that the schema has been applied.
- * Prints actionable guidance instead of failing silently on first request.
- */
 async function checkDatabaseConnection() {
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
     console.warn('[WARNING] SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are not set.');
@@ -48,7 +41,6 @@ async function checkDatabaseConnection() {
   console.log('[DATABASE] Supabase connection verified.');
 }
 
-// Health check endpoint for Render monitoring
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     success: true,
@@ -57,16 +49,13 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// REST API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/items', itemRoutes);
 app.use('/api/claims', claimRoutes);
 
-// Serve static frontend files from /public
 const publicDir = path.join(__dirname, '..', 'public');
 app.use(express.static(publicDir));
 
-// Handle unknown API endpoints cleanly
 app.use('/api/*', (req, res) => {
   res.status(404).json({
     success: false,
@@ -74,7 +63,6 @@ app.use('/api/*', (req, res) => {
   });
 });
 
-// Fallback to index.html for frontend routes only - a missing asset must 404
 app.get('*', (req, res) => {
   if (path.extname(req.path)) {
     return res.status(404).send('Not found');
@@ -82,7 +70,6 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(publicDir, 'index.html'));
 });
 
-// Centralized Error Handling Middleware
 app.use((err, req, res, next) => {
   console.error('[Server Error]:', err);
 
@@ -93,7 +80,6 @@ app.use((err, req, res, next) => {
     });
   }
 
-  // Any other multipart problem is a client mistake, not a server fault
   if (err.name === 'MulterError') {
     return res.status(400).json({
       success: false,
@@ -101,7 +87,6 @@ app.use((err, req, res, next) => {
     });
   }
 
-  // Postgres rejects a malformed UUID with 22P02 - that is a bad request
   if (err.code === '22P02') {
     return res.status(400).json({ success: false, message: 'Invalid identifier supplied.' });
   }

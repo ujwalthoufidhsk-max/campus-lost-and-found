@@ -3,11 +3,6 @@ import { requireAuth } from './auth.js';
 
 let duplicateTimer = null;
 
-/**
- * Custom Feature: Real-time Duplicate-Item Alert
- * Queries /api/items/duplicates when a user enters a title or category
- * so they are alerted immediately if a matching found/lost item already exists.
- */
 async function checkDuplicateItems() {
   const alertContainer = document.getElementById('duplicate-alert-container');
   const listingType = document.getElementById('listing_type')?.value || 'lost';
@@ -120,7 +115,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const imageUrl = document.getElementById('image_url')?.value.trim();
     const hasFile = Boolean(fileInput && fileInput.files[0]);
 
-    // The server prefers an uploaded file, so only send the URL when there is no file
     if (imageUrl && !hasFile) {
       formData.append('image_url', imageUrl);
     }

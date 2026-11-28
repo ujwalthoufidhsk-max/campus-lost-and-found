@@ -1,12 +1,3 @@
-#!/usr/bin/env node
-/**
- * Loads a .sql file into the database one statement at a time, reconnecting
- * if the Supabase pooler drops the connection.
- *
- *   node scripts/seed-db.js                      (loads database/seed.sql)
- *   node scripts/seed-db.js database/schema.sql  (any other file)
- */
-
 require('dotenv').config();
 
 const fs = require('fs');
@@ -17,7 +8,6 @@ const bcrypt = require('bcryptjs');
 const file = process.argv[2] || path.join(__dirname, '..', 'database', 'seed.sql');
 const url = process.env.DATABASE_URL;
 
-// Split on semicolons that are outside strings, $$ blocks and comments.
 function split(sql) {
   const out = [];
   let cur = '';
@@ -67,7 +57,7 @@ function makeClient() {
     keepAlive: true,
     connectionTimeoutMillis: 15000
   });
-  // Without a listener, a dropped socket crashes Node instead of being retried.
+  
   client.on('error', () => {});
   return client;
 }
@@ -92,7 +82,7 @@ function makeClient() {
         const dropped = ['ECONNRESET', 'EPIPE', '08006', '08003', '57P01'].includes(err.code);
         if (dropped && attempt < 3) {
           console.log(`  [${n + 1}/${statements.length}] connection dropped, retrying...`);
-          try { await client.end(); } catch (_) { /* already gone */ }
+          try { await client.end(); } catch (_) {  }
           client = makeClient();
           await client.connect();
           continue;

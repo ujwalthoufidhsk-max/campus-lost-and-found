@@ -1,16 +1,9 @@
--- ============================================================================
--- Sai University Campus Lost and Found Portal - PostgreSQL Schema (Supabase)
--- ============================================================================
-
--- Enable UUID generation extension
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
--- Drop existing tables cleanly if re-running setup
 DROP TABLE IF EXISTS claims CASCADE;
 DROP TABLE IF EXISTS items CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
 
--- 1. USERS TABLE
 CREATE TABLE users (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     full_name VARCHAR(120) NOT NULL,
@@ -24,7 +17,6 @@ CREATE TABLE users (
 
 CREATE INDEX idx_users_email ON users(email);
 
--- 2. ITEMS TABLE
 CREATE TABLE items (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -55,7 +47,6 @@ CREATE INDEX idx_items_status ON items(status);
 CREATE INDEX idx_items_item_date ON items(item_date DESC);
 CREATE INDEX idx_items_user_id ON items(user_id);
 
--- 3. CLAIMS TABLE
 CREATE TABLE claims (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     item_id UUID NOT NULL REFERENCES items(id) ON DELETE CASCADE,
@@ -73,7 +64,6 @@ CREATE INDEX idx_claims_item_id ON claims(item_id);
 CREATE INDEX idx_claims_claimant_id ON claims(claimant_id);
 CREATE INDEX idx_claims_status ON claims(status);
 
--- Trigger function to automatically update updated_at timestamps
 CREATE OR REPLACE FUNCTION update_updated_at_column()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -91,3 +81,4 @@ CREATE TRIGGER trg_claims_updated_at
 BEFORE UPDATE ON claims
 FOR EACH ROW
 EXECUTE FUNCTION update_updated_at_column();
+

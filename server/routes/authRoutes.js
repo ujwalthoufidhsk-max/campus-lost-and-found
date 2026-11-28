@@ -6,9 +6,6 @@ const { authenticateToken, JWT_SECRET } = require('../middleware/authMiddleware'
 
 const router = express.Router();
 
-/**
- * Helper to generate signed JWT for a user record
- */
 function generateToken(user) {
   return jwt.sign(
     {
@@ -22,10 +19,6 @@ function generateToken(user) {
   );
 }
 
-/**
- * POST /api/auth/register
- * Registers a new student account
- */
 router.post('/register', async (req, res, next) => {
   try {
     const { full_name, email, password, student_id, phone } = req.body;
@@ -71,7 +64,6 @@ router.post('/register', async (req, res, next) => {
       });
     }
 
-    // Check if email already exists
     const { data: existingUser, error: lookupError } = await supabase
       .from('users')
       .select('id')
@@ -106,7 +98,7 @@ router.post('/register', async (req, res, next) => {
       .single();
 
     if (insertError) {
-      // Race between the existence check above and the insert itself
+      
       if (insertError.code === '23505' || /duplicate key/i.test(insertError.message || '')) {
         return res.status(409).json({
           success: false,
@@ -129,10 +121,6 @@ router.post('/register', async (req, res, next) => {
   }
 });
 
-/**
- * POST /api/auth/login
- * Authenticates an existing student or admin user
- */
 router.post('/login', async (req, res, next) => {
   try {
     const { email, password } = req.body;
@@ -183,10 +171,6 @@ router.post('/login', async (req, res, next) => {
   }
 });
 
-/**
- * GET /api/auth/me
- * Returns current authenticated user profile
- */
 router.get('/me', authenticateToken, async (req, res, next) => {
   try {
     const { data: user, error } = await supabase

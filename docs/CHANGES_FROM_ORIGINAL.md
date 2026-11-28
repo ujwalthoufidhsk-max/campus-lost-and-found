@@ -26,7 +26,7 @@ The original archive was credited to another student (`package.json` author, `se
 
 | Added | Purpose |
 |---|---|
-| `tests/api.test.js` | 46-assertion integration suite, runs with `npm test` — no database required |
+| `tests/api.test.js` | 57-assertion integration suite, runs with `npm test` — no database required |
 | `tests/fakeSupabase.js` | In-memory stand-in for the Supabase client so the API can be tested without live data |
 | `tests/runPostman.js` | Runs the Postman collection with Newman (`npm run test:postman`) |
 | `docs/postman_collection.json` | 31 requests, 70 assertions, five folders — the required API testing evidence |
@@ -38,9 +38,30 @@ The original archive was credited to another student (`package.json` author, `se
 | `docs/VSCODE_SETUP.md` | Complete start-to-finish setup inside VS Code: install, keys, `.env`, database init, GitHub push, Render deploy |
 | `README.md` | Full project documentation, API reference, database design, security notes |
 
+## Hardening pass (code audit)
+
+A read-only review of the finished codebase found defects the tests had not caught. Fixed:
+
+| Issue | Fix |
+|---|---|
+| Public item endpoints returned each reporter's email and student ID | Reporter projection limited to id and full name |
+| A non-UUID id caused a Postgres `22P02` error and a 500 | UUID validated first, 400 returned |
+| Null, over-long or wrongly typed body fields crashed on `.trim()` | Type and length checks with 400 responses |
+| An invalid or future `item_date` reached the database | Format and range validated |
+| `image_url` accepted any scheme | Restricted to `http(s)` and `data:image/` |
+| A decided claim could be reviewed again | Only `pending` claims can be reviewed, else 409 |
+| Approving left an already-approved sibling claim approved | Sibling sweep covers `pending` and `approved` |
+| Rejecting a claim could reopen a resolved item | Reopening restricted to items that were not resolved |
+| Unique-constraint races returned 500 | Postgres `23505` mapped to 409 |
+| Login `redirect` parameter allowed an off-site redirect | Same-origin paths only |
+| Missing assets returned `index.html` with status 200 | Only extension-less paths fall back to the SPA |
+| `cors()` accepted every origin | Closed unless `ALLOWED_ORIGINS` is set |
+| Production could start with the public fallback JWT secret | Refuses to start when `JWT_SECRET` is unset in production |
+| Listing responses were unbounded | Default page size of 100 |
+
 ## Verified state
 
-- `npm test` → 46 passed, 0 failed
+- `npm test` → 57 passed, 0 failed
 - `npm run test:postman` → 31 requests, 70 assertions, 0 failed
 - `schema.sql` and `seed.sql` parse as valid PostgreSQL (19 and 3 statements)
 - Seed data: 14 items, 2 claims, no self-claims, all foreign keys resolve

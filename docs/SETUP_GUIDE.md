@@ -143,4 +143,4 @@ If all six steps work, your backend, database, authentication and claim workflow
 npm test
 ```
 
-46 assertions run against the app with an in-memory database — no Supabase needed. All should pass. This is also useful evidence for the report.
+57 assertions run against the app with an in-memory database — no Supabase needed. All should pass. This is also useful evidence for the report.

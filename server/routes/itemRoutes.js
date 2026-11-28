@@ -8,12 +8,10 @@ const router = express.Router();
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Rejects anything that is not a UUID before it reaches Postgres. */
 function isUuid(value) {
   return typeof value === 'string' && UUID_RE.test(value);
 }
 
-/** True for a real calendar date in YYYY-MM-DD form that is not in the future. */
 function isValidPastDate(value) {
   if (typeof value !== 'string' || !DATE_RE.test(value)) return false;
   const d = new Date(value + 'T00:00:00Z');
@@ -25,7 +23,6 @@ function isValidPastDate(value) {
   return value <= todayStr;
 }
 
-/** Trims a required string field and enforces a maximum length. */
 function cleanText(value, max) {
   if (typeof value !== 'string') return null;
   const trimmed = value.trim();
@@ -42,7 +39,6 @@ const ALLOWED_CATEGORIES = [
   'Other'
 ];
 
-// Configure multer memory storage (max 5MB image)
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 },
@@ -56,10 +52,6 @@ const upload = multer({
   }
 });
 
-/**
- * Uploads an image buffer to Supabase Storage if bucket exists,
- * or converts to a compact data URL fallback so images always render cleanly.
- */
 async function handleImageUpload(file, fallbackUrl) {
   if (!file) {
     return fallbackUrl && fallbackUrl.trim() ? fallbackUrl.trim() : null;
@@ -87,17 +79,13 @@ async function handleImageUpload(file, fallbackUrl) {
       }
     }
   } catch (_) {
-    // Fall back to base64 data URI if Supabase Storage bucket is not yet created
+    
   }
 
   const base64String = file.buffer.toString('base64');
   return `data:${file.mimetype};base64,${base64String}`;
 }
 
-/**
- * GET /api/items/stats
- * Returns overall campus statistics (used on Home & Admin Dashboard)
- */
 router.get('/stats', async (req, res, next) => {
   try {
     const { data: items, error: itemsError } = await supabase
@@ -129,12 +117,6 @@ router.get('/stats', async (req, res, next) => {
   }
 });
 
-/**
- * GET /api/items/duplicates
- * Custom Value-Add Feature:
- * Checks for existing opposite-type items (e.g., 'found' when reporting 'lost')
- * in the same category and optional keyword overlap.
- */
 router.get('/duplicates', async (req, res, next) => {
   try {
     const { category, title = '', listing_type = 'lost' } = req.query;
@@ -187,10 +169,6 @@ router.get('/duplicates', async (req, res, next) => {
   }
 });
 
-/**
- * GET /api/items/my
- * Returns all items reported by the currently authenticated user
- */
 router.get('/my', authenticateToken, async (req, res, next) => {
   try {
     const { data: items, error } = await supabase
@@ -222,10 +200,6 @@ router.get('/my', authenticateToken, async (req, res, next) => {
   }
 });
 
-/**
- * GET /api/items
- * Retrieves items with keyword search, category/location/type/status filters, and date sorting
- */
 router.get('/', async (req, res, next) => {
   try {
     const {
@@ -262,7 +236,7 @@ router.get('/', async (req, res, next) => {
     }
 
     if (search && search.trim()) {
-      // Strip characters that would break PostgREST's .or() filter grammar
+      
       const term = search.trim().replace(/[,()*%]/g, ' ').trim();
       query = query.or(
         `title.ilike.%${term}%,description.ilike.%${term}%,location.ilike.%${term}%`
@@ -291,10 +265,6 @@ router.get('/', async (req, res, next) => {
   }
 });
 
-/**
- * GET /api/items/:id
- * Retrieves a single item by ID
- */
 router.get('/:id', async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -330,10 +300,6 @@ router.get('/:id', async (req, res, next) => {
   }
 });
 
-/**
- * POST /api/items
- * Creates a new lost or found item report (supports multipart/form-data or JSON)
- */
 router.post('/', authenticateToken, upload.single('image'), async (req, res, next) => {
   try {
     const {
@@ -423,10 +389,6 @@ router.post('/', authenticateToken, upload.single('image'), async (req, res, nex
   }
 });
 
-/**
- * PUT /api/items/:id
- * Updates an item (permitted for the item owner or an admin)
- */
 router.put('/:id', authenticateToken, async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -542,10 +504,6 @@ router.put('/:id', authenticateToken, async (req, res, next) => {
   }
 });
 
-/**
- * DELETE /api/items/:id
- * Deletes an item (permitted for the item owner or an admin)
- */
 router.delete('/:id', authenticateToken, async (req, res, next) => {
   try {
     const { id } = req.params;

@@ -1,12 +1,3 @@
--- ============================================================================
--- Sai University Campus Lost and Found Portal - Seed Data
--- ============================================================================
--- Demo Credentials:
---   Admin:     admin@saiuniversity.edu.in                  / Admin@123
---   Student 1: ujwalthoufidhsk@gmail.com                   / Student@123
---   Student 2: ananya.r-29@scds.saiuniversity.edu.in     / Student@123
--- ============================================================================
-
 INSERT INTO users (id, full_name, email, password_hash, student_id, phone, role)
 VALUES
     (
@@ -38,7 +29,6 @@ VALUES
     )
 ON CONFLICT (email) DO NOTHING;
 
--- Insert 14 realistic Sai University campus lost & found items
 INSERT INTO items (id, user_id, title, listing_type, category, description, location, item_date, image_url, status)
 VALUES
     (
@@ -211,7 +201,6 @@ VALUES
     )
 ON CONFLICT (id) DO NOTHING;
 
--- Insert sample claims to demonstrate claim lifecycle
 INSERT INTO claims (id, item_id, claimant_id, proof_details, contact_info, status, reviewer_note)
 VALUES
     (
@@ -233,3 +222,4 @@ VALUES
         'Verified prescription and initials with campus security.'
     )
 ON CONFLICT (item_id, claimant_id) DO NOTHING;
+
