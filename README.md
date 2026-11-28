@@ -5,7 +5,7 @@ A full-stack, responsive web application built for the **Web Technology and Inte
 Students can report lost or found belongings, search and filter listings, receive duplicate-item alerts, submit ownership claims, and track recovery through student and admin dashboards.
 
 **Author:** Khadar Ujwal Thoufidh Shaik
-**Live application:** _add your Render URL here after deployment_
+**Live application:** https://campus-lost-and-found-7fwh.onrender.com
 **API test suite:** `docs/postman_collection.json` (31 requests)
 
 ---

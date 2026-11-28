@@ -125,7 +125,7 @@
             "description": "Successful registration. Token is stored in the collection variable {{token}}.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"full_name\": \"Ananya Ramanathan\",\n  \"email\": \"ananya.r-29@scds.saiuniversity.edu.in\",\n  \"password\": \"Student@123\",\n  \"student_id\": \"SCDS2025014\",\n  \"phone\": \"+91-9840033003\"\n}",
+              "raw": "{\n  \"full_name\": \"Ananya Ramanathan\",\n  \"email\": \"{{uniqueEmail}}\",\n  \"password\": \"Student@123\",\n  \"student_id\": \"SCDS2025014\",\n  \"phone\": \"+91-9840033003\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -135,6 +135,15 @@
           },
           "event": [
             {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('uniqueEmail', 'test.student.' + Date.now() + '@scds.saiuniversity.edu.in');"
+                ]
+              }
+            },
+            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
@@ -142,7 +151,7 @@
                   "const j = pm.response.json();",
                   "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
                   "pm.test(\"Returns a JWT token\", function () { const j = pm.response.json(); pm.expect(Boolean(typeof j.token === 'string' && j.token.length > 20)).to.be.true; });",
-                  "pm.test(\"Returns the created user\", function () { const j = pm.response.json(); pm.expect(Boolean(j.user.email === 'ananya.r-29@scds.saiuniversity.edu.in')).to.be.true; });",
+                  "pm.test(\"Returns the created user\", function () { const j = pm.response.json(); pm.expect(Boolean(j.user.email === pm.variables.get('uniqueEmail'))).to.be.true; });",
                   "pm.test(\"Password hash is never returned\", function () { const j = pm.response.json(); pm.expect(Boolean(j.user.password_hash === undefined)).to.be.true; });",
                   "if (j.token) { pm.collectionVariables.set('token', j.token); }"
                 ]
@@ -264,7 +273,7 @@
             "description": "A second account used to submit claims on the first student's items.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"full_name\": \"Rahul Verma\",\n  \"email\": \"rahul.v-29@scds.saiuniversity.edu.in\",\n  \"password\": \"Student@123\",\n  \"student_id\": \"SCDS2025019\",\n  \"phone\": \"+91-9000000000\"\n}",
+              "raw": "{\n  \"full_name\": \"Rahul Verma\",\n  \"email\": \"{{claimantEmail}}\",\n  \"password\": \"Student@123\",\n  \"student_id\": \"SCDS2025019\",\n  \"phone\": \"+91-9000000000\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -273,6 +282,15 @@
             }
           },
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('claimantEmail', 'test.claimant.' + Date.now() + '@scds.saiuniversity.edu.in');"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {

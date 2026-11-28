@@ -15,7 +15,7 @@ The assignment requires at least **eight** tested API cases covering successful 
 
 Run the folders **in order** — requests capture `token`, `claimantToken`, `adminToken`, `itemId` and `claimId` into collection variables as they execute, so later folders depend on earlier ones.
 
-**Important:** folder 02 registers `ananya.r-29@scds.saiuniversity.edu.in`. On a second run against the same database that email already exists, so the *Register student (valid)* request will return `409` instead of `201` and `{{token}}` will not be refreshed. Either log in first (request *Login (valid credentials)*) or re-run `seed.sql` before a fresh recording.
+The two registration requests generate a unique email address on every run (`test.student.<timestamp>@…` and `test.claimant.<timestamp>@…`), so the collection can be run repeatedly against the same database and still pass completely.
 
 ## Capturing evidence for the report
 
