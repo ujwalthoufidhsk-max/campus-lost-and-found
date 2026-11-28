@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Moderation Panel | Sai University Lost &amp; Found</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="/index.html" class="brand">
+        <span class="brand-badge">SU</span>
+        <span>
+          Campus Lost &amp; Found
+          <span class="brand-sub">Sai University • SCDS</span>
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="/index.html" >Home</a>
+        <a href="/items.html" >Browse Items</a>
+        <a href="/report.html" >Report Item</a>
+        <a href="/dashboard.html" id="nav-dashboard-link"  style="display:none;">My Dashboard</a>
+        <a href="/admin.html" id="nav-admin-link" class="active" style="display:none;">Admin Panel</a>
+      </nav>
+      <div class="nav-auth" id="nav-auth"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>Campus Admin &amp; Security Control Panel</h1>
+        <p>Monitor recovery statistics, verify ownership claims, and moderate campus listings.</p>
+      </div>
+    </div>
+
+    <div id="admin-alert"></div>
+
+    <!-- KPI Summary Cards -->
+    <section class="kpi-grid" id="admin-kpis">
+      <div class="kpi-card"><div class="kpi-label">Total Lost Items</div><div class="kpi-value">--</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total Found Items</div><div class="kpi-value">--</div></div>
+      <div class="kpi-card"><div class="kpi-label">Resolved / Reunited</div><div class="kpi-value">--</div></div>
+      <div class="kpi-card"><div class="kpi-label">Pending Claims</div><div class="kpi-value">--</div></div>
+    </section>
+
+    <!-- All Claims Moderation Table -->
+    <section class="section-card">
+      <h2>All Campus Ownership Claims</h2>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Claimant &amp; Contact</th>
+              <th>Ownership Proof</th>
+              <th>Submitted</th>
+              <th>Status</th>
+              <th>Admin Action</th>
+            </tr>
+          </thead>
+          <tbody id="admin-claims-tbody">
+            <tr><td colspan="6">Loading campus claims...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- All Listings Management Table -->
+    <section class="section-card">
+      <h2>All Lost &amp; Found Listings</h2>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Type</th>
+              <th>Location</th>
+              <th>Date</th>
+              <th>Reporter</th>
+              <th>Status</th>
+              <th>Delete</th>
+            </tr>
+          </thead>
+          <tbody id="admin-items-tbody">
+            <tr><td colspan="7">Loading all items...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>&copy; 2026 Sai University — School of Computing and Data Science (Web Technology &amp; Internet Programming)</span>
+      <span>Campus Security Helpdesk: lostandfound@saiuniversity.edu.in</span>
+    </div>
+  </footer>
+  <script type="module" src="/js/auth.js"></script>
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Dashboard | Sai University Lost &amp; Found</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="/index.html" class="brand">
+        <span class="brand-badge">SU</span>
+        <span>
+          Campus Lost &amp; Found
+          <span class="brand-sub">Sai University • SCDS</span>
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="/index.html" >Home</a>
+        <a href="/items.html" >Browse Items</a>
+        <a href="/report.html" >Report Item</a>
+        <a href="/dashboard.html" id="nav-dashboard-link" class="active" style="display:none;">My Dashboard</a>
+        <a href="/admin.html" id="nav-admin-link"  style="display:none;">Admin Panel</a>
+      </nav>
+      <div class="nav-auth" id="nav-auth"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>Student Recovery Dashboard</h1>
+        <p id="dashboard-welcome">Manage your reported items and track claim requests.</p>
+      </div>
+      <a href="/report.html" class="btn btn-primary">+ Report New Item</a>
+    </div>
+
+    <div id="dashboard-alert"></div>
+
+    <!-- Section 1: User's Reported Items -->
+    <section class="section-card">
+      <h2>My Reported Lost &amp; Found Items</h2>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Type</th>
+              <th>Location</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="my-items-tbody">
+            <tr><td colspan="6">Loading your reported items...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 2: Claims Received on User's Items -->
+    <section class="section-card">
+      <h2>Claims Received on My Reported Items</h2>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Claimant</th>
+              <th>Ownership Proof</th>
+              <th>Status</th>
+              <th>Review Action</th>
+            </tr>
+          </thead>
+          <tbody id="received-claims-tbody">
+            <tr><td colspan="5">Loading received claims...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 3: Claims Submitted by User -->
+    <section class="section-card">
+      <h2>My Submitted Claims</h2>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Proof Submitted</th>
+              <th>Date Claimed</th>
+              <th>Status</th>
+              <th>Reviewer Note</th>
+            </tr>
+          </thead>
+          <tbody id="submitted-claims-tbody">
+            <tr><td colspan="5">Loading your submitted claims...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Edit Item Modal -->
+  <div class="modal-backdrop" id="edit-item-modal" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="edit-modal-title">Edit Reported Item</h3>
+        <button type="button" class="modal-close" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="edit-item-form" class="form-stack">
+        <input type="hidden" id="edit-id" />
+        <div class="form-group">
+          <label for="edit-title">Item Title</label>
+          <input type="text" id="edit-title" class="form-control" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="edit-category">Category</label>
+            <select id="edit-category" class="form-control" required>
+              <option value="Electronics">Electronics</option>
+              <option value="ID Cards/Wallets">ID Cards/Wallets</option>
+              <option value="Books/Stationery">Books/Stationery</option>
+              <option value="Accessories">Accessories</option>
+              <option value="Clothing">Clothing</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="edit-status">Status</label>
+            <select id="edit-status" class="form-control" required>
+              <option value="open">open</option>
+              <option value="claimed">claimed</option>
+              <option value="resolved">resolved</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="edit-location">Location</label>
+          <input type="text" id="edit-location" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label for="edit-description">Description</label>
+          <textarea id="edit-description" class="form-control" required></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:0.6rem;">
+          <button type="button" class="btn btn-outline modal-close">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>&copy; 2026 Sai University — School of Computing and Data Science (Web Technology &amp; Internet Programming)</span>
+      <span>Campus Security Helpdesk: lostandfound@saiuniversity.edu.in</span>
+    </div>
+  </footer>
+  <script type="module" src="/js/auth.js"></script>
+  <script type="module" src="/js/dashboard.js"></script>
+</body>
+</html>

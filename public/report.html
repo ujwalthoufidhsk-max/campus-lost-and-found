@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Report Lost or Found Item | Sai University</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="/index.html" class="brand">
+        <span class="brand-badge">SU</span>
+        <span>
+          Campus Lost &amp; Found
+          <span class="brand-sub">Sai University • SCDS</span>
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="/index.html" >Home</a>
+        <a href="/items.html" >Browse Items</a>
+        <a href="/report.html" class="active">Report Item</a>
+        <a href="/dashboard.html" id="nav-dashboard-link"  style="display:none;">My Dashboard</a>
+        <a href="/admin.html" id="nav-admin-link"  style="display:none;">Admin Panel</a>
+      </nav>
+      <div class="nav-auth" id="nav-auth"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="form-card">
+      <h1 style="font-size:1.6rem; margin-bottom:0.35rem;">Report a Lost or Found Item</h1>
+      <p style="color:var(--text-muted); font-size:0.92rem; margin-bottom:1.35rem;">
+        Provide accurate details so the rightful owner or finder can identify the item quickly.
+      </p>
+
+      <div id="report-alert"></div>
+      <div id="duplicate-alert-container"></div>
+
+      <form id="report-form" class="form-stack">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="listing_type">Report Type *</label>
+            <select id="listing_type" class="form-control" required>
+              <option value="lost">I Lost an Item</option>
+              <option value="found">I Found an Item</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="category">Item Category *</label>
+            <select id="category" class="form-control" required>
+              <option value="">-- Select Category --</option>
+              <option value="Electronics">Electronics</option>
+              <option value="ID Cards/Wallets">ID Cards/Wallets</option>
+              <option value="Books/Stationery">Books/Stationery</option>
+              <option value="Accessories">Accessories</option>
+              <option value="Clothing">Clothing</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="title">Item Name / Title *</label>
+          <input type="text" id="title" class="form-control" required maxlength="150" placeholder="e.g., Sony WH-1000XM4 Headphones or Sai University ID Card" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="location">Campus Building / Location *</label>
+            <select id="location" class="form-control" required>
+              <option value="">-- Select Campus Location --</option>
+              <option value="Academic Block A - Classrooms">Academic Block A - Classrooms</option>
+              <option value="Academic Block B - Classrooms">Academic Block B - Classrooms</option>
+              <option value="Central Library">Central Library</option>
+              <option value="Computer Science Lab 1">Computer Science Lab 1</option>
+              <option value="Computer Science Lab 2">Computer Science Lab 2</option>
+              <option value="Campus Cafeteria & Dining Hall">Campus Cafeteria &amp; Dining Hall</option>
+              <option value="Sports Complex & Indoor Court">Sports Complex &amp; Indoor Court</option>
+              <option value="Auditorium & Seminar Hall">Auditorium &amp; Seminar Hall</option>
+              <option value="Student Hostel Block">Student Hostel Block</option>
+              <option value="Main Gate & Shuttle Stop">Main Gate &amp; Shuttle Stop</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="item_date">Date Lost / Found *</label>
+            <input type="date" id="item_date" class="form-control" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Detailed Description *</label>
+          <textarea id="description" class="form-control" required placeholder="Include color, brand, distinguishing stickers, cover type, or exact room number..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="image_file">Upload Photo (Optional, max 5MB)</label>
+            <input type="file" id="image_file" class="form-control" accept="image/*" />
+            <div id="image-preview"></div>
+          </div>
+          <div class="form-group">
+            <label for="image_url">Or Paste Image URL (Optional)</label>
+            <input type="url" id="image_url" class="form-control" placeholder="https://example.com/item-photo.jpg" />
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:0.75rem; margin-top:0.5rem;">
+          <a href="/index.html" class="btn btn-outline">Cancel</a>
+          <button type="submit" class="btn btn-primary">Submit Report</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>&copy; 2026 Sai University — School of Computing and Data Science (Web Technology &amp; Internet Programming)</span>
+      <span>Campus Security Helpdesk: lostandfound@saiuniversity.edu.in</span>
+    </div>
+  </footer>
+  <script type="module" src="/js/auth.js"></script>
+  <script type="module" src="/js/report.js"></script>
+</body>
+</html>

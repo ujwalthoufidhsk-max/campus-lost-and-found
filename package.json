@@ -1,0 +1,40 @@
+{
+  "name": "campus-lost-and-found",
+  "version": "1.0.0",
+  "description": "Sai University Campus Lost and Found Portal - Web Technology and Internet Programming Project",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js",
+    "test": "node tests/api.test.js",
+    "test:postman": "node tests/runPostman.js"
+  },
+  "keywords": [
+    "lost-and-found",
+    "sai-university",
+    "express",
+    "supabase",
+    "vanilla-js"
+  ],
+  "author": "Khadar Ujwal Thoufidh Shaik",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ujwalthoufidhsk/campus-lost-and-found.git"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.4",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^1.4.5-lts.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "newman": "^6.2.3"
+  }
+}

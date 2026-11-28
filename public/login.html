@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log In | Sai University Lost &amp; Found</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="/index.html" class="brand">
+        <span class="brand-badge">SU</span>
+        <span>
+          Campus Lost &amp; Found
+          <span class="brand-sub">Sai University • SCDS</span>
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="/index.html" >Home</a>
+        <a href="/items.html" >Browse Items</a>
+        <a href="/report.html" >Report Item</a>
+        <a href="/dashboard.html" id="nav-dashboard-link"  style="display:none;">My Dashboard</a>
+        <a href="/admin.html" id="nav-admin-link"  style="display:none;">Admin Panel</a>
+      </nav>
+      <div class="nav-auth" id="nav-auth"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="form-card auth-card">
+      <h1 style="font-size:1.55rem; margin-bottom:0.35rem;">Welcome Back</h1>
+      <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1.25rem;">
+        Sign in with your Sai University credentials to report items or track claims.
+      </p>
+
+      <div id="auth-alert"></div>
+
+      <form id="login-form" class="form-stack">
+        <div class="form-group">
+          <label for="email">University Email Address</label>
+          <input type="email" id="email" class="form-control" required placeholder="name@scds.saiuniversity.edu.in" />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" class="form-control" required placeholder="Enter your password" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Log In</button>
+      </form>
+
+      <p style="margin-top:1.1rem; font-size:0.88rem; text-align:center; color:var(--text-muted);">
+        Don't have an account? <a href="/register.html"><strong>Create Student Account</strong></a>
+      </p>
+
+      <div class="demo-box">
+        <div style="margin-bottom:0.35rem;"><strong>Demo Accounts (Pre-seeded):</strong></div>
+        <div><strong>Student:</strong> sivaharsha.s-29@scds.saiuniversity.edu.in / <code>Student@123</code></div>
+        <div><strong>Admin:</strong> admin@saiuniversity.edu.in / <code>Admin@123</code></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>&copy; 2026 Sai University — School of Computing and Data Science (Web Technology &amp; Internet Programming)</span>
+      <span>Campus Security Helpdesk: lostandfound@saiuniversity.edu.in</span>
+    </div>
+  </footer>
+  <script type="module" src="/js/auth.js"></script>
+</body>
+</html>

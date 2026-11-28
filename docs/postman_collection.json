@@ -1,0 +1,1343 @@
+{
+  "info": {
+    "name": "Campus Lost and Found API - Sai University",
+    "description": "Postman test suite for the Campus Lost and Found Portal (Web Technology and Internet Programming, Sai University).\n\nRun the folders in order: 01 -> 05. Tokens and ids are captured automatically into collection variables.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "claimantToken",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "itemId",
+      "value": ""
+    },
+    {
+      "key": "claimId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Health & Public Endpoints",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            },
+            "description": "Confirms the API is running and reachable."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response reports success\", function () { const j = pm.response.json(); pm.expect(Boolean(j.success === true)).to.be.true; });",
+                  "pm.test(\"Service name present\", function () { const j = pm.response.json(); pm.expect(Boolean(typeof j.service === 'string')).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Browse items (public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ]
+            },
+            "description": "Home page data source. No authentication required."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Returns an items array\", function () { const j = pm.response.json(); pm.expect(Boolean(Array.isArray(j.items))).to.be.true; });",
+                  "pm.test(\"Count matches array length\", function () { const j = pm.response.json(); pm.expect(Boolean(j.count === j.items.length)).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - Authentication",
+      "item": [
+        {
+          "name": "Register student (valid)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Successful registration. Token is stored in the collection variable {{token}}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Ananya Ramanathan\",\n  \"email\": \"ananya.r-29@scds.saiuniversity.edu.in\",\n  \"password\": \"Student@123\",\n  \"student_id\": \"SCDS2025014\",\n  \"phone\": \"+91-9840033003\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Returns a JWT token\", function () { const j = pm.response.json(); pm.expect(Boolean(typeof j.token === 'string' && j.token.length > 20)).to.be.true; });",
+                  "pm.test(\"Returns the created user\", function () { const j = pm.response.json(); pm.expect(Boolean(j.user.email === 'ananya.r-29@scds.saiuniversity.edu.in')).to.be.true; });",
+                  "pm.test(\"Password hash is never returned\", function () { const j = pm.response.json(); pm.expect(Boolean(j.user.password_hash === undefined)).to.be.true; });",
+                  "if (j.token) { pm.collectionVariables.set('token', j.token); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register duplicate email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Case-insensitive duplicate detection.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Ananya Ramanathan\",\n  \"email\": \"ANANYA.R-29@scds.saiuniversity.edu.in\",\n  \"password\": \"Student@123\",\n  \"student_id\": \"SCDS2025014\",\n  \"phone\": \"+91-9840033003\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Rejects the duplicate\", function () { const j = pm.response.json(); pm.expect(Boolean(j.success === false)).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register invalid email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Server-side validation of the email format.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Bad Email\",\n  \"email\": \"not-an-email\",\n  \"password\": \"secret123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Rejects the bad email\", function () { const j = pm.response.json(); pm.expect(Boolean(j.success === false)).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register second student (claimant)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "A second account used to submit claims on the first student's items.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Rahul Verma\",\n  \"email\": \"rahul.v-29@scds.saiuniversity.edu.in\",\n  \"password\": \"Student@123\",\n  \"student_id\": \"SCDS2025019\",\n  \"phone\": \"+91-9000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Returns a JWT token\", function () { const j = pm.response.json(); pm.expect(Boolean(typeof j.token === 'string')).to.be.true; });",
+                  "if (j.token) { pm.collectionVariables.set('claimantToken', j.token); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login (valid credentials)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Successful login; refreshes {{token}}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ananya.r-29@scds.saiuniversity.edu.in\",\n  \"password\": \"Student@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Returns a JWT token\", function () { const j = pm.response.json(); pm.expect(Boolean(typeof j.token === 'string')).to.be.true; });",
+                  "if (j.token) { pm.collectionVariables.set('token', j.token); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login (wrong password)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Failed login returns a generic message (no user enumeration).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ananya.r-29@scds.saiuniversity.edu.in\",\n  \"password\": \"wrong-password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Does not leak which field was wrong\", function () { const j = pm.response.json(); pm.expect(Boolean(j.message === 'Invalid email or password.')).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login as admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Admin account seeded by seed.sql.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@saiuniversity.edu.in\",\n  \"password\": \"Admin@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Admin role returned\", function () { const j = pm.response.json(); pm.expect(Boolean(j.user.role === 'admin')).to.be.true; });",
+                  "if (j.token) { pm.collectionVariables.set('adminToken', j.token); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Current profile (protected)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Protected route; requires a valid Bearer token."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Returns the logged-in user\", function () { const j = pm.response.json(); pm.expect(Boolean(j.user.email === 'ananya.r-29@scds.saiuniversity.edu.in')).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 - Items: create, read, search, update",
+      "item": [
+        {
+          "name": "Create lost item (valid)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ]
+            },
+            "description": "Creates a listing and stores its id in {{itemId}}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Blue Casio Wristwatch\",\n  \"listing_type\": \"lost\",\n  \"category\": \"Accessories\",\n  \"description\": \"Blue dial Casio watch with a scratched strap, lost near the library entrance.\",\n  \"location\": \"Central Library\",\n  \"item_date\": \"2026-11-20\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Returns the created item\", function () { const j = pm.response.json(); pm.expect(Boolean(j.item && j.item.id)).to.be.true; });",
+                  "pm.test(\"Status defaults to open\", function () { const j = pm.response.json(); pm.expect(Boolean(j.item.status === 'open')).to.be.true; });",
+                  "if (j.item.id) { pm.collectionVariables.set('itemId', j.item.id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create item with invalid category",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ]
+            },
+            "description": "Category is validated against the allowed list.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Blue Casio Wristwatch\",\n  \"listing_type\": \"lost\",\n  \"category\": \"Spaceships\",\n  \"description\": \"Blue dial Casio watch with a scratched strap, lost near the library entrance.\",\n  \"location\": \"Central Library\",\n  \"item_date\": \"2026-11-20\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Rejects the category\", function () { const j = pm.response.json(); pm.expect(Boolean(j.success === false)).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create item with missing fields",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ]
+            },
+            "description": "Required-field validation.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Only a title\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Rejects the incomplete body\", function () { const j = pm.response.json(); pm.expect(Boolean(j.success === false)).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search by keyword",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items?search=casio",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "casio"
+                }
+              ]
+            },
+            "description": "Keyword search across title, description and location."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Finds at least one match\", function () { const j = pm.response.json(); pm.expect(Boolean(j.count >= 1)).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filter by type, category and sort",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items?type=found&category=Electronics&sort=oldest",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "found"
+                },
+                {
+                  "key": "category",
+                  "value": "Electronics"
+                },
+                {
+                  "key": "sort",
+                  "value": "oldest"
+                }
+              ]
+            },
+            "description": "Combined filters plus date sorting (custom feature)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Returns an array\", function () { const j = pm.response.json(); pm.expect(Boolean(Array.isArray(j.items))).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get single item by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{itemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{itemId}}"
+              ]
+            },
+            "description": "Item detail view."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Returns the requested item\", function () { const j = pm.response.json(); pm.expect(Boolean(j.item.title === 'Blue Casio Wristwatch')).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get unknown item id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/99999999-9999-4999-8999-999999999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "99999999-9999-4999-8999-999999999999"
+              ]
+            },
+            "description": "404 handling for a non-existent record."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Returns not found\", function () { const j = pm.response.json(); pm.expect(Boolean(j.success === false)).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update own item",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{itemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{itemId}}"
+              ]
+            },
+            "description": "Owner can edit their listing.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated: blue dial, scratched strap, initials RV on the back.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Description was updated\", function () { const j = pm.response.json(); pm.expect(Boolean(j.item.description.indexOf('Updated:') === 0)).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dashboard statistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "stats"
+              ]
+            },
+            "description": "Powers the counters on the home and admin pages."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Returns totals\", function () { const j = pm.response.json(); pm.expect(Boolean(typeof j.stats.totalItems === 'number')).to.be.true; });",
+                  "pm.test(\"Returns lost/found split\", function () { const j = pm.response.json(); pm.expect(Boolean(typeof j.stats.totalLost === 'number' && typeof j.stats.totalFound === 'number')).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Duplicate-item check (custom feature)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/duplicates?category=Accessories&listing_type=lost&title=watch",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "duplicates"
+              ],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "Accessories"
+                },
+                {
+                  "key": "listing_type",
+                  "value": "lost"
+                },
+                {
+                  "key": "title",
+                  "value": "watch"
+                }
+              ]
+            },
+            "description": "Alerts a reporter when the opposite-type listing already exists."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Returns a matches array\", function () { const j = pm.response.json(); pm.expect(Boolean(Array.isArray(j.matches))).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 - Claims workflow",
+      "item": [
+        {
+          "name": "Submit claim (valid)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{claimantToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/claims",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "claims"
+              ]
+            },
+            "description": "A second student claims the item; stores {{claimId}}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item_id\": \"{{itemId}}\",\n  \"proof_details\": \"Blue dial, scratched strap on the left, initials RV engraved on the back.\",\n  \"contact_info\": \"+91-9000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Returns the claim\", function () { const j = pm.response.json(); pm.expect(Boolean(j.claim && j.claim.id)).to.be.true; });",
+                  "pm.test(\"Claim starts as pending\", function () { const j = pm.response.json(); pm.expect(Boolean(j.claim.status === 'pending')).to.be.true; });",
+                  "if (j.claim.id) { pm.collectionVariables.set('claimId', j.claim.id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Claim your own item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/claims",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "claims"
+              ]
+            },
+            "description": "Business rule: you cannot claim what you reported.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item_id\": \"{{itemId}}\",\n  \"proof_details\": \"This is my own reported item.\",\n  \"contact_info\": \"+91-9840033003\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Blocked\", function () { const j = pm.response.json(); pm.expect(Boolean(j.success === false)).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Claim with too-short proof",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{claimantToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/claims",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "claims"
+              ]
+            },
+            "description": "Minimum proof length validation.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item_id\": \"{{itemId}}\",\n  \"proof_details\": \"mine\",\n  \"contact_info\": \"+91-9000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Rejects the short proof\", function () { const j = pm.response.json(); pm.expect(Boolean(j.success === false)).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My claims (submitted + received)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/claims/my",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "claims",
+                "my"
+              ]
+            },
+            "description": "Dashboard data for the logged-in user."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Returns submittedClaims\", function () { const j = pm.response.json(); pm.expect(Boolean(Array.isArray(j.submittedClaims))).to.be.true; });",
+                  "pm.test(\"Returns receivedClaims\", function () { const j = pm.response.json(); pm.expect(Boolean(Array.isArray(j.receivedClaims))).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Approve claim (item owner)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/claims/{{claimId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "claims",
+                "{{claimId}}",
+                "status"
+              ]
+            },
+            "description": "Approving resolves the item and auto-rejects competing claims.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"approved\",\n  \"reviewer_note\": \"Initials confirmed, handed over at the library desk.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Claim approved\", function () { const j = pm.response.json(); pm.expect(Boolean(j.claim.status === 'approved')).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "All claims (admin only)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/claims",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "claims"
+              ]
+            },
+            "description": "Admin oversight of every claim on campus."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Returns the claims array\", function () { const j = pm.response.json(); pm.expect(Boolean(Array.isArray(j.claims))).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 - Security & error handling",
+      "item": [
+        {
+          "name": "Create item without token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ]
+            },
+            "description": "Unauthenticated write attempt.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Blue Casio Wristwatch\",\n  \"listing_type\": \"lost\",\n  \"category\": \"Accessories\",\n  \"description\": \"Blue dial Casio watch with a scratched strap, lost near the library entrance.\",\n  \"location\": \"Central Library\",\n  \"item_date\": \"2026-11-20\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Rejected\", function () { const j = pm.response.json(); pm.expect(Boolean(j.success === false)).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Profile with tampered token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Invalid JWT is rejected."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Rejected\", function () { const j = pm.response.json(); pm.expect(Boolean(j.success === false)).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "All claims as a student",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{claimantToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/claims",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "claims"
+              ]
+            },
+            "description": "Role-based access control (RBAC)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403', function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Forbidden for non-admins\", function () { const j = pm.response.json(); pm.expect(Boolean(j.success === false)).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete someone else's item",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{claimantToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{itemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{itemId}}"
+              ]
+            },
+            "description": "Ownership check on destructive routes."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403', function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Forbidden for non-owners\", function () { const j = pm.response.json(); pm.expect(Boolean(j.success === false)).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown API route",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/does-not-exist",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "does-not-exist"
+              ]
+            },
+            "description": "Centralised API 404 handler."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Returns JSON 404, not HTML\", function () { const j = pm.response.json(); pm.expect(Boolean(j.success === false)).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

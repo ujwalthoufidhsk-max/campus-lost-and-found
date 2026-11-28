@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Lost and Found Portal | Sai University</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="/index.html" class="brand">
+        <span class="brand-badge">SU</span>
+        <span>
+          Campus Lost &amp; Found
+          <span class="brand-sub">Sai University • SCDS</span>
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="/index.html" class="active">Home</a>
+        <a href="/items.html" >Browse Items</a>
+        <a href="/report.html" >Report Item</a>
+        <a href="/dashboard.html" id="nav-dashboard-link"  style="display:none;">My Dashboard</a>
+        <a href="/admin.html" id="nav-admin-link"  style="display:none;">Admin Panel</a>
+      </nav>
+      <div class="nav-auth" id="nav-auth"></div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="hero-eyebrow">Sai University Official Recovery Network</span>
+        <h1>Reuniting Students with Lost Campus Belongings</h1>
+        <p>
+          Misplaced an ID card in the library, left headphones in Academic Block A, or found an item on campus? Report, search, and verify claims securely in one place.
+        </p>
+        <div class="hero-actions">
+          <a href="/report.html" class="btn btn-accent">Report Lost / Found Item</a>
+          <a href="/items.html" class="btn btn-outline" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.35);">Explore All Listings</a>
+        </div>
+      </div>
+      <div class="hero-stats" id="hero-stats">
+        <div class="stat-tile"><span class="stat-num">--</span><span class="stat-label">Reported Lost Items</span></div>
+        <div class="stat-tile"><span class="stat-num">--</span><span class="stat-label">Found Items Logged</span></div>
+        <div class="stat-tile"><span class="stat-num">--</span><span class="stat-label">Items Reunited</span></div>
+        <div class="stat-tile"><span class="stat-num">--</span><span class="stat-label">Active Open Listings</span></div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h2>Recent Campus Lost &amp; Found Listings</h2>
+        <p>Filter by keyword, building, category, or sort chronologically by date.</p>
+      </div>
+    </div>
+
+    <section class="filter-panel" aria-label="Search and Filter Items">
+      <form id="filter-form">
+        <div class="filter-grid">
+          <div class="form-group">
+            <label for="filter-search">Keyword Search</label>
+            <input type="search" id="filter-search" class="form-control" placeholder="Search headphones, ID card, wallet, book..." />
+          </div>
+          <div class="form-group">
+            <label for="filter-type">Listing Type</label>
+            <select id="filter-type" class="form-control">
+              <option value="all">All (Lost &amp; Found)</option>
+              <option value="lost">Lost Only</option>
+              <option value="found">Found Only</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="filter-category">Category</label>
+            <select id="filter-category" class="form-control">
+              <option value="all">All Categories</option>
+              <option value="Electronics">Electronics</option>
+              <option value="ID Cards/Wallets">ID Cards/Wallets</option>
+              <option value="Books/Stationery">Books/Stationery</option>
+              <option value="Accessories">Accessories</option>
+              <option value="Clothing">Clothing</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="filter-location">Campus Location</label>
+            <select id="filter-location" class="form-control">
+              <option value="all">All Buildings</option>
+              <option value="Academic Block A">Academic Block A</option>
+              <option value="Academic Block B">Academic Block B</option>
+              <option value="Central Library">Central Library</option>
+              <option value="Computer Science Lab">Computer Science Labs</option>
+              <option value="Campus Cafeteria">Campus Cafeteria</option>
+              <option value="Sports Complex">Sports Complex</option>
+              <option value="Auditorium">Auditorium &amp; Seminar Hall</option>
+              <option value="Student Hostel">Student Hostel Block</option>
+              <option value="Main Gate">Main Gate &amp; Shuttle Stop</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="filter-sort">Sort by Date</label>
+            <select id="filter-sort" class="form-control">
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+            </select>
+          </div>
+        </div>
+        <div class="filter-actions">
+          <span id="results-count" style="font-size:0.88rem; color:var(--text-muted); font-weight:600;">Loading items...</span>
+          <div style="display:flex; gap:0.5rem;">
+            <button type="button" id="reset-filters-btn" class="btn btn-outline btn-sm">Reset Filters</button>
+            <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section id="items-grid" class="items-grid" aria-live="polite"></section>
+  </main>
+
+  <!-- Claim Submission Modal -->
+  <div class="modal-backdrop" id="claim-modal" role="dialog" aria-modal="true" aria-labelledby="claim-modal-heading">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="claim-modal-heading">Submit Item Claim</h3>
+        <button type="button" class="modal-close" aria-label="Close modal">&times;</button>
+      </div>
+      <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1rem;">
+        Submitting a recovery/ownership request for: <strong id="claim-item-title" style="color:var(--text-main);"></strong>
+      </p>
+      <div id="claim-alert"></div>
+      <form id="claim-form" class="form-stack">
+        <input type="hidden" id="claim-item-id" />
+        <div class="form-group">
+          <label for="claim-proof">Proof of Ownership / Identifying Details *</label>
+          <textarea id="claim-proof" class="form-control" required minlength="10" placeholder="Describe unique marks, serial number, wallpaper, contents inside, or exact spot where it was lost/found..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="claim-contact">Your Campus Contact Info (Email / Phone) *</label>
+          <input type="text" id="claim-contact" class="form-control" required placeholder="yourname@scds.saiuniversity.edu.in | +91-9876543210" />
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:0.6rem;">
+          <button type="button" class="btn btn-outline modal-close">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Claim</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Item Details Modal -->
+  <div class="modal-backdrop" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-modal-heading">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="detail-modal-heading">Item Details</h3>
+        <button type="button" class="modal-close" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="detail-modal-body"></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>&copy; 2026 Sai University — School of Computing and Data Science (Web Technology &amp; Internet Programming)</span>
+      <span>Campus Security Helpdesk: lostandfound@saiuniversity.edu.in</span>
+    </div>
+  </footer>
+  <script type="module" src="/js/auth.js"></script>
+  <script type="module" src="/js/home.js"></script>
+</body>
+</html>
