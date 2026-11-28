@@ -99,7 +99,8 @@ function initLoginForm() {
 
       const params = new URLSearchParams(window.location.search);
       const redirect = params.get('redirect');
-      if (redirect) {
+      // Only ever follow a same-origin path, never an absolute or protocol-relative URL
+      if (redirect && redirect.startsWith('/') && !redirect.startsWith('//')) {
         window.location.href = redirect;
       } else if (data.user.role === 'admin') {
         window.location.href = '/admin.html';

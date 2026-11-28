@@ -3,6 +3,10 @@ const jwt = require('jsonwebtoken');
 const JWT_SECRET = process.env.JWT_SECRET || 'sai_university_lost_and_found_super_secret_key_2026';
 
 if (!process.env.JWT_SECRET) {
+  if (process.env.NODE_ENV === 'production') {
+    // Refuse to run in production with a secret that is public in the repository.
+    throw new Error('JWT_SECRET must be set in production. Refusing to start with the development default.');
+  }
   console.warn('[WARNING] JWT_SECRET is not set in .env - using an insecure development default.');
 }
 

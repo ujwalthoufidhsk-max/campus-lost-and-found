@@ -60,6 +60,12 @@ export async function apiRequest(endpoint, options = {}) {
 
   if (response.status === 401) {
     clearAuthSession();
+    // A dead session should not leave the user staring at empty tables
+    const onAuthPage = /\/(login|register)\.html$/.test(window.location.pathname);
+    if (!onAuthPage && !endpoint.startsWith('/api/auth/login')) {
+      const back = encodeURIComponent(window.location.pathname + window.location.search);
+      window.location.href = `/login.html?redirect=${back}`;
+    }
   }
 
   if (!response.ok) {

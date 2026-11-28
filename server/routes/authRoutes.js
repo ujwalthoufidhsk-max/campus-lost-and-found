@@ -37,6 +37,24 @@ router.post('/register', async (req, res, next) => {
       });
     }
 
+    if (typeof full_name !== 'string' || typeof email !== 'string' || typeof password !== 'string') {
+      return res.status(400).json({ success: false, message: 'Name, email and password must be text.' });
+    }
+
+    if (!full_name.trim() || full_name.trim().length > 120) {
+      return res.status(400).json({ success: false, message: 'Full name must be between 1 and 120 characters.' });
+    }
+
+    if (student_id !== undefined && student_id !== null && student_id !== '' &&
+        (typeof student_id !== 'string' || student_id.trim().length > 40)) {
+      return res.status(400).json({ success: false, message: 'Student ID must be 40 characters or fewer.' });
+    }
+
+    if (phone !== undefined && phone !== null && phone !== '' &&
+        (typeof phone !== 'string' || phone.trim().length > 25)) {
+      return res.status(400).json({ success: false, message: 'Phone number must be 25 characters or fewer.' });
+    }
+
     const normalizedEmail = email.trim().toLowerCase();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(normalizedEmail)) {
@@ -87,7 +105,16 @@ router.post('/register', async (req, res, next) => {
       .select('id, full_name, email, student_id, phone, role, created_at')
       .single();
 
-    if (insertError) throw insertError;
+    if (insertError) {
+      // Race between the existence check above and the insert itself
+      if (insertError.code === '23505' || /duplicate key/i.test(insertError.message || '')) {
+        return res.status(409).json({
+          success: false,
+          message: 'An account with this email address already exists.'
+        });
+      }
+      throw insertError;
+    }
 
     const token = generateToken(createdUser);
 

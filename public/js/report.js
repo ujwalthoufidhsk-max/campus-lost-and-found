@@ -118,11 +118,14 @@ document.addEventListener('DOMContentLoaded', () => {
     formData.append('description', document.getElementById('description').value.trim());
 
     const imageUrl = document.getElementById('image_url')?.value.trim();
-    if (imageUrl) {
+    const hasFile = Boolean(fileInput && fileInput.files[0]);
+
+    // The server prefers an uploaded file, so only send the URL when there is no file
+    if (imageUrl && !hasFile) {
       formData.append('image_url', imageUrl);
     }
 
-    if (fileInput && fileInput.files[0]) {
+    if (hasFile) {
       formData.append('image', fileInput.files[0]);
     }
 

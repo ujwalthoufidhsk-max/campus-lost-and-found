@@ -30,19 +30,22 @@ function project(row, selectStr) {
 function resolveRow(tableName, row, selectStr) {
   if (!row) return row;
   const out = { ...row };
-  const rels = [
-    ['reporter', 'user_id', 'users'],
-    ['item', 'item_id', 'items'],
-    ['claimant', 'claimant_id', 'users']
-  ];
-  for (const [alias, fk, target] of rels) {
-    if (selectStr.includes(alias) && row[fk]) {
-      const parent = tables[target].find((r) => r.id === row[fk]);
-      if (parent) {
-        const { password_hash, ...safe } = parent;
-        out[alias] = safe;
-      }
-    }
+  // Honour the embedded column list, e.g. reporter:user_id (id, full_name)
+  const relRe = /(\w+):(\w+)\s*\(([^)]*)\)/g;
+  let m;
+  while ((m = relRe.exec(selectStr)) !== null) {
+    const [, alias, fk, cols] = m;
+    if (!row[fk]) continue;
+    const target = alias === 'item' ? 'items' : 'users';
+    const parent = tables[target].find((r) => r.id === row[fk]);
+    if (!parent) continue;
+    const { password_hash, ...safe } = parent;
+    const wanted = cols.split(',').map((c) => c.trim()).filter(Boolean);
+    const projected = {};
+    wanted.forEach((c) => {
+      if (c in safe) projected[c] = safe[c];
+    });
+    out[alias] = projected;
   }
   if (tableName === 'items' && selectStr.includes('claims')) {
     out.claims = tables.claims

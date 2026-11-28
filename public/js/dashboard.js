@@ -202,7 +202,7 @@ function setupDashboardInteractions() {
         body: JSON.stringify(payload)
       });
       dashAlert.innerHTML = `<div class="alert alert-success">${escapeHtml(res.message)}</div>`;
-      editModal.classList.remove('open');
+      editModal?.classList.remove('open');
       await loadMyItems();
     } catch (error) {
       dashAlert.innerHTML = `<div class="alert alert-error">${escapeHtml(error.message)}</div>`;

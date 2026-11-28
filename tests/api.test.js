@@ -293,6 +293,55 @@ async function main() {
   });
   check('Claiming a resolved item -> 400', claimOnResolved.status === 400);
 
+  console.log('\n--- Hardening / input validation ---');
+  const badUuid = await call('GET', '/api/items/not-a-uuid');
+  check('GET /api/items/:id with a non-UUID -> 400', badUuid.status === 400);
+
+  const badUuidPut = await call('PUT', '/api/items/not-a-uuid', { token: adminToken, body: { title: 'x' } });
+  check('PUT /api/items/:id with a non-UUID -> 400', badUuidPut.status === 400);
+
+  const nullTitle = await call('POST', '/api/items', {
+    token: ananyaToken,
+    body: { title: null, listing_type: 'lost', category: 'Other', description: 'd', location: 'Library', item_date: '2026-11-01' }
+  });
+  check('POST /api/items with a null title -> 400, not 500', nullTitle.status === 400);
+
+  const badDate = await call('POST', '/api/items', {
+    token: ananyaToken,
+    body: { title: 'Bad date item', listing_type: 'lost', category: 'Other', description: 'desc', location: 'Library', item_date: 'not-a-date' }
+  });
+  check('POST /api/items with an invalid date -> 400', badDate.status === 400);
+
+  const futureDate = await call('POST', '/api/items', {
+    token: ananyaToken,
+    body: { title: 'Future item', listing_type: 'lost', category: 'Other', description: 'desc', location: 'Library', item_date: '2099-01-01' }
+  });
+  check('POST /api/items with a future date -> 400', futureDate.status === 400);
+
+  const longTitle = await call('POST', '/api/items', {
+    token: ananyaToken,
+    body: { title: 'x'.repeat(200), listing_type: 'lost', category: 'Other', description: 'desc', location: 'Library', item_date: '2026-11-01' }
+  });
+  check('POST /api/items with a 200-character title -> 400', longTitle.status === 400);
+
+  const badScheme = await call('POST', '/api/items', {
+    token: ananyaToken,
+    body: { title: 'Scripted image', listing_type: 'lost', category: 'Other', description: 'desc', location: 'Library', item_date: '2026-11-01', image_url: 'javascript:alert(1)' }
+  });
+  check('POST /api/items with a javascript: image_url -> 400', badScheme.status === 400);
+
+  const publicItem = await call('GET', `/api/items/${itemId}`);
+  const reporter = publicItem.body.item && publicItem.body.item.reporter;
+  check('Public item view hides the reporter email', !reporter || reporter.email === undefined);
+  check('Public item view hides the reporter student id', !reporter || reporter.student_id === undefined);
+  check('Public item view still shows the reporter name', Boolean(reporter && reporter.full_name));
+
+  const reviewAgain = await call('PATCH', `/api/claims/${claimId}/status`, {
+    token: ananyaToken,
+    body: { status: 'rejected' }
+  });
+  check('Reviewing an already-decided claim -> 409', reviewAgain.status === 409);
+
   console.log('\n--- Cleanup path ---');
   const del = await call('DELETE', `/api/items/${itemId}`, { token: ananyaToken });
   check('Owner can delete their own item -> 200', del.status === 200);

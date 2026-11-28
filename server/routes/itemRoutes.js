@@ -5,6 +5,34 @@ const { authenticateToken } = require('../middleware/authMiddleware');
 
 const router = express.Router();
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Rejects anything that is not a UUID before it reaches Postgres. */
+function isUuid(value) {
+  return typeof value === 'string' && UUID_RE.test(value);
+}
+
+/** True for a real calendar date in YYYY-MM-DD form that is not in the future. */
+function isValidPastDate(value) {
+  if (typeof value !== 'string' || !DATE_RE.test(value)) return false;
+  const d = new Date(value + 'T00:00:00Z');
+  if (Number.isNaN(d.getTime())) return false;
+  if (d.toISOString().slice(0, 10) !== value) return false;
+  const today = new Date();
+  const todayStr = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()))
+    .toISOString().slice(0, 10);
+  return value <= todayStr;
+}
+
+/** Trims a required string field and enforces a maximum length. */
+function cleanText(value, max) {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > max) return null;
+  return trimmed;
+}
+
 const ALLOWED_CATEGORIES = [
   'Electronics',
   'ID Cards/Wallets',
@@ -214,7 +242,7 @@ router.get('/', async (req, res, next) => {
       .from('items')
       .select(`
         *,
-        reporter:user_id (id, full_name, email, student_id)
+        reporter:user_id (id, full_name)
       `);
 
     if (type && ['lost', 'found'].includes(type)) {
@@ -246,9 +274,8 @@ router.get('/', async (req, res, next) => {
       .order('item_date', { ascending })
       .order('created_at', { ascending });
 
-    if (limit && !Number.isNaN(parseInt(limit, 10))) {
-      query = query.limit(parseInt(limit, 10));
-    }
+    const parsedLimit = parseInt(limit, 10);
+    query = query.limit(Number.isFinite(parsedLimit) && parsedLimit > 0 ? Math.min(parsedLimit, 100) : 100);
 
     const { data: items, error } = await query;
 
@@ -272,11 +299,15 @@ router.get('/:id', async (req, res, next) => {
   try {
     const { id } = req.params;
 
+    if (!isUuid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid item id.' });
+    }
+
     const { data: item, error } = await supabase
       .from('items')
       .select(`
         *,
-        reporter:user_id (id, full_name, email, student_id)
+        reporter:user_id (id, full_name)
       `)
       .eq('id', id)
       .maybeSingle();
@@ -315,11 +346,32 @@ router.post('/', authenticateToken, upload.single('image'), async (req, res, nex
       image_url
     } = req.body;
 
-    if (!title || !listing_type || !category || !description || !location || !item_date) {
+    const cleanTitle = cleanText(title, 150);
+    const cleanLocation = cleanText(location, 120);
+    const cleanDescription = typeof description === 'string' ? description.trim() : '';
+
+    if (!cleanTitle || !cleanLocation || !cleanDescription || !listing_type || !category || !item_date) {
       return res.status(400).json({
         success: false,
-        message: 'All required fields (title, listing_type, category, description, location, item_date) must be provided.'
+        message: 'All required fields (title, listing_type, category, description, location, item_date) must be provided as text.'
       });
+    }
+
+    if (cleanDescription.length > 2000) {
+      return res.status(400).json({ success: false, message: 'Description must be 2000 characters or fewer.' });
+    }
+
+    if (!isValidPastDate(item_date)) {
+      return res.status(400).json({
+        success: false,
+        message: 'item_date must be a real date in YYYY-MM-DD format and cannot be in the future.'
+      });
+    }
+
+    if (image_url !== undefined && image_url !== null && image_url !== '') {
+      if (typeof image_url !== 'string' || !/^(https?:\/\/|data:image\/)/i.test(image_url.trim())) {
+        return res.status(400).json({ success: false, message: 'image_url must be an http(s) URL or an image data URI.' });
+      }
     }
 
     if (!['lost', 'found'].includes(listing_type)) {
@@ -343,11 +395,11 @@ router.post('/', authenticateToken, upload.single('image'), async (req, res, nex
       .insert([
         {
           user_id: req.user.id,
-          title: title.trim(),
+          title: cleanTitle,
           listing_type,
           category,
-          description: description.trim(),
-          location: location.trim(),
+          description: cleanDescription,
+          location: cleanLocation,
           item_date,
           image_url: finalImageUrl,
           status: 'open'
@@ -355,7 +407,7 @@ router.post('/', authenticateToken, upload.single('image'), async (req, res, nex
       ])
       .select(`
         *,
-        reporter:user_id (id, full_name, email, student_id)
+        reporter:user_id (id, full_name)
       `)
       .single();
 
@@ -378,6 +430,10 @@ router.post('/', authenticateToken, upload.single('image'), async (req, res, nex
 router.put('/:id', authenticateToken, async (req, res, next) => {
   try {
     const { id } = req.params;
+
+    if (!isUuid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid item id.' });
+    }
 
     const { data: existingItem, error: fetchError } = await supabase
       .from('items')
@@ -416,7 +472,11 @@ router.put('/:id', authenticateToken, async (req, res, next) => {
       image_url
     } = req.body;
 
-    if (title !== undefined) updates.title = title.trim();
+    if (title !== undefined) {
+      const t = cleanText(title, 150);
+      if (!t) return res.status(400).json({ success: false, message: 'Title must be 1-150 characters of text.' });
+      updates.title = t;
+    }
     if (listing_type !== undefined) {
       if (!['lost', 'found'].includes(listing_type)) {
         return res.status(400).json({ success: false, message: 'Invalid listing type.' });
@@ -429,10 +489,33 @@ router.put('/:id', authenticateToken, async (req, res, next) => {
       }
       updates.category = category;
     }
-    if (description !== undefined) updates.description = description.trim();
-    if (location !== undefined) updates.location = location.trim();
-    if (item_date !== undefined) updates.item_date = item_date;
-    if (image_url !== undefined) updates.image_url = image_url ? image_url.trim() : null;
+    if (description !== undefined) {
+      if (typeof description !== 'string' || !description.trim() || description.trim().length > 2000) {
+        return res.status(400).json({ success: false, message: 'Description must be 1-2000 characters of text.' });
+      }
+      updates.description = description.trim();
+    }
+    if (location !== undefined) {
+      const l = cleanText(location, 120);
+      if (!l) return res.status(400).json({ success: false, message: 'Location must be 1-120 characters of text.' });
+      updates.location = l;
+    }
+    if (item_date !== undefined) {
+      if (!isValidPastDate(item_date)) {
+        return res.status(400).json({ success: false, message: 'item_date must be a real date in YYYY-MM-DD format and cannot be in the future.' });
+      }
+      updates.item_date = item_date;
+    }
+    if (image_url !== undefined) {
+      if (image_url) {
+        if (typeof image_url !== 'string' || !/^(https?:\/\/|data:image\/)/i.test(image_url.trim())) {
+          return res.status(400).json({ success: false, message: 'image_url must be an http(s) URL or an image data URI.' });
+        }
+        updates.image_url = image_url.trim();
+      } else {
+        updates.image_url = null;
+      }
+    }
     if (status !== undefined) {
       if (!['open', 'claimed', 'resolved'].includes(status)) {
         return res.status(400).json({ success: false, message: 'Invalid item status.' });
@@ -466,6 +549,10 @@ router.put('/:id', authenticateToken, async (req, res, next) => {
 router.delete('/:id', authenticateToken, async (req, res, next) => {
   try {
     const { id } = req.params;
+
+    if (!isUuid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid item id.' });
+    }
 
     const { data: existingItem, error: fetchError } = await supabase
       .from('items')

@@ -4,6 +4,14 @@ const { authenticateToken, requireAdmin } = require('../middleware/authMiddlewar
 
 const router = express.Router();
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const isUuid = (v) => typeof v === 'string' && UUID_RE.test(v);
+
+/** Turns a Postgres unique-violation into a 409 instead of a 500. */
+function isUniqueViolation(error) {
+  return error && (error.code === '23505' || /duplicate key/i.test(error.message || ''));
+}
+
 /**
  * POST /api/claims
  * Submits a new ownership/recovery claim on a lost or found item
@@ -19,10 +27,28 @@ router.post('/', authenticateToken, async (req, res, next) => {
       });
     }
 
-    if (proof_details.trim().length < 10) {
+    if (!isUuid(item_id)) {
+      return res.status(400).json({ success: false, message: 'Invalid item id.' });
+    }
+
+    if (typeof proof_details !== 'string' || typeof contact_info !== 'string') {
       return res.status(400).json({
         success: false,
-        message: 'Please provide at least 10 characters describing proof of ownership or recovery details.'
+        message: 'Proof of ownership and contact information must be text.'
+      });
+    }
+
+    if (proof_details.trim().length < 10 || proof_details.trim().length > 2000) {
+      return res.status(400).json({
+        success: false,
+        message: 'Proof of ownership must be between 10 and 2000 characters.'
+      });
+    }
+
+    if (!contact_info.trim() || contact_info.trim().length > 120) {
+      return res.status(400).json({
+        success: false,
+        message: 'Contact information must be between 1 and 120 characters.'
       });
     }
 
@@ -87,7 +113,15 @@ router.post('/', authenticateToken, async (req, res, next) => {
       .select()
       .single();
 
-    if (insertError) throw insertError;
+    if (insertError) {
+      if (isUniqueViolation(insertError)) {
+        return res.status(409).json({
+          success: false,
+          message: 'You have already submitted a claim for this item. Track its status in your Dashboard.'
+        });
+      }
+      throw insertError;
+    }
 
     // Move item status from 'open' -> 'claimed' when a claim is submitted
     if (item.status === 'open') {
@@ -230,6 +264,10 @@ router.patch('/:id/status', authenticateToken, async (req, res, next) => {
     const { id } = req.params;
     const { status, reviewer_note } = req.body;
 
+    if (!isUuid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid claim id.' });
+    }
+
     if (!['approved', 'rejected'].includes(status)) {
       return res.status(400).json({
         success: false,
@@ -252,6 +290,13 @@ router.patch('/:id/status', authenticateToken, async (req, res, next) => {
       return res.status(404).json({
         success: false,
         message: 'Claim not found.'
+      });
+    }
+
+    if (claim.status !== 'pending') {
+      return res.status(409).json({
+        success: false,
+        message: `This claim has already been ${claim.status} and cannot be reviewed again.`
       });
     }
 
@@ -283,6 +328,7 @@ router.patch('/:id/status', authenticateToken, async (req, res, next) => {
         .update({ status: 'resolved' })
         .eq('id', claim.item_id);
 
+      // Any other claim still outstanding on this item can no longer succeed.
       await supabase
         .from('claims')
         .update({
@@ -291,15 +337,20 @@ router.patch('/:id/status', authenticateToken, async (req, res, next) => {
         })
         .eq('item_id', claim.item_id)
         .neq('id', id)
-        .eq('status', 'pending');
+        .in('status', ['pending', 'approved']);
     } else if (status === 'rejected') {
-      const { data: remainingClaims } = await supabase
+      const { data: remainingClaims, error: remainingError } = await supabase
         .from('claims')
         .select('id, status')
         .eq('item_id', claim.item_id)
         .in('status', ['pending', 'approved']);
 
-      if (!remainingClaims || remainingClaims.length === 0) {
+      if (remainingError) throw remainingError;
+
+      // Only reopen an item that was still awaiting a decision; never undo a
+      // recovery that was already completed.
+      const itemStatus = claim.item && claim.item.status;
+      if ((!remainingClaims || remainingClaims.length === 0) && itemStatus !== 'resolved') {
         await supabase
           .from('items')
           .update({ status: 'open' })

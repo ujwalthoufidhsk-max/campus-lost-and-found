@@ -13,7 +13,16 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // Core Middleware
-app.use(cors());
+// Same-origin requests need no CORS header at all; an optional comma-separated
+// ALLOWED_ORIGINS lets a separate frontend origin call the API.
+const allowedOrigins = (process.env.ALLOWED_ORIGINS || '')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+app.use(cors({
+  origin: allowedOrigins.length ? allowedOrigins : false
+}));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
@@ -65,8 +74,11 @@ app.use('/api/*', (req, res) => {
   });
 });
 
-// Fallback to index.html for frontend routes
+// Fallback to index.html for frontend routes only - a missing asset must 404
 app.get('*', (req, res) => {
+  if (path.extname(req.path)) {
+    return res.status(404).send('Not found');
+  }
   res.sendFile(path.join(publicDir, 'index.html'));
 });
 
@@ -79,6 +91,19 @@ app.use((err, req, res, next) => {
       success: false,
       message: 'Uploaded image exceeds the 5MB size limit.'
     });
+  }
+
+  // Any other multipart problem is a client mistake, not a server fault
+  if (err.name === 'MulterError') {
+    return res.status(400).json({
+      success: false,
+      message: `Upload rejected: ${err.message}`
+    });
+  }
+
+  // Postgres rejects a malformed UUID with 22P02 - that is a bad request
+  if (err.code === '22P02') {
+    return res.status(400).json({ success: false, message: 'Invalid identifier supplied.' });
   }
 
   const statusCode = err.statusCode || 500;
