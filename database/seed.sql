@@ -227,8 +227,8 @@ VALUES
         'bbbbbbbb-0001-0001-0001-000000000002',
         'aaaaaaaa-0001-0001-0001-000000000010',
         '22222222-2222-2222-2222-222222222222',
-        'My prescription is -2.25 cylindrical in the left eye and -2.00 in the right eye; the blue case has my initials S.H. written inside the hinge.',
-        'sivaharsha.s-29@scds.saiuniversity.edu.in | +91-9840022002',
+        'My prescription is -2.25 cylindrical in the left eye and -2.00 in the right eye; the blue case has my initials K.T. written inside the hinge.',
+        'ujwalthoufidhsk@gmail.com | +91-9840022002',
         'approved',
         'Verified prescription and initials with campus security.'
     )
