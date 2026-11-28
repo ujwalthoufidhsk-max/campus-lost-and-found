@@ -9,7 +9,8 @@
     "test": "node tests/api.test.js",
     "test:postman": "node tests/runPostman.js",
     "db:init": "node scripts/init-db.js",
-    "db:check": "node scripts/init-db.js --dry-run"
+    "db:check": "node scripts/init-db.js --dry-run",
+    "db:seed": "node scripts/seed-db.js"
   },
   "keywords": [
     "lost-and-found",
@@ -31,7 +32,7 @@
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
     "jsonwebtoken": "^9.0.2",
-    "multer": "^1.4.5-lts.1",
+    "multer": "^2.5.0",
     "pg": "^8.11.5"
   },
   "engines": {

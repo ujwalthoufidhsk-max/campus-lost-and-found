@@ -34,6 +34,7 @@ The original archive was credited to another student (`package.json` author, `se
 | `docs/SETUP_GUIDE.md` | Supabase schema loading, keys, `.env`, first login, troubleshooting |
 | `docs/DEPLOYMENT_GUIDE.md` | GitHub push and Render deployment, with a submission checklist |
 | `scripts/init-db.js` | `npm run db:init` — creates the tables and loads the seed data over a direct Postgres connection, so the Supabase SQL editor is never needed; verifies the bcrypt passwords afterwards |
+| `scripts/seed-db.js` | `npm run db:seed` — loads a `.sql` file statement by statement, reconnecting if the Supabase pooler drops the session; prints row counts and verifies the demo passwords |
 | `docs/VSCODE_SETUP.md` | Complete start-to-finish setup inside VS Code: install, keys, `.env`, database init, GitHub push, Render deploy |
 | `README.md` | Full project documentation, API reference, database design, security notes |
 

@@ -168,6 +168,14 @@ Three things to confirm before moving on:
 
 The script also works non-interactively if you prefer: `npm run db:init -- --yes`.
 
+If `db:init` creates the tables but the connection drops while loading the sample data, the tables are already there — just load the data on its own:
+
+```bash
+npm run db:seed
+```
+
+That sends the seed file one statement at a time and reconnects if Supabase drops the connection.
+
 ---
 
 ## Step 7 — Run the app and click through it
@@ -346,6 +354,8 @@ Render redeploys automatically on every push.
 | `DATABASE_URL is NOT set` | `.env` missing or misnamed | File must be exactly `.env` in the folder with `package.json` |
 | `password authentication failed` | Wrong database password in the string | Supabase → Settings → Database → Reset database password → re-copy the string |
 | `timeout expired` while connecting | Direct connection blocked on your network | Use the **Session pooler** string instead |
+| `db:init` creates the tables, then crashes with `ECONNRESET` during the seed | The pooler closed the connection during one large multi-statement batch | Run `npm run db:seed` — it sends one statement at a time and retries dropped connections |
+| `npm run db:seed` also drops the connection repeatedly | Your network does not hold the pooler session | Copy the **Direct connection** string from Supabase → Connect and use it as `DATABASE_URL` |
 | `getaddrinfo ENOTFOUND` | Host part of the string is wrong | Re-copy from **Connect**; do not hand-edit the host |
 | `[DATABASE] Could not reach the users table` when starting | Schema not created, or wrong secret key | Run `npm run db:init`, then check the key is the **secret** one |
 | Login says *Invalid email or password* for demo accounts | Seed data missing | `npm run db:init -- --yes` |

@@ -92,6 +92,7 @@ async function main() {
     ssl: { rejectUnauthorized: false },
     connectionTimeoutMillis: 15000
   });
+  client.on('error', () => {});
 
   try {
     await client.connect();
@@ -125,7 +126,16 @@ async function main() {
     console.log('      Sample data loaded.');
   } catch (err) {
     await client.end().catch(() => {});
-    fail('seed.sql failed: ' + err.message, 'The tables were created; only the sample data is missing. Fix seed.sql and run again.');
+    const dropped = ['ECONNRESET', 'EPIPE', '08006', '08003', '57P01'].includes(err.code);
+    fail(
+      'seed.sql failed: ' + err.message,
+      dropped
+        ? 'The Supabase pooler closed the connection during the batch.\n' +
+          'The tables were created successfully; load the sample data with:\n' +
+          '    node scripts/seed-db.js\n' +
+          'That sends one statement at a time and retries dropped connections.'
+        : 'The tables were created; only the sample data is missing. Fix seed.sql and run again.'
+    );
   }
 
   console.log('[3/3] Checking the result ...\n');

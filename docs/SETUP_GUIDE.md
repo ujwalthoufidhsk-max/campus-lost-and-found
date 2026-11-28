@@ -130,6 +130,7 @@ If all six steps work, your backend, database, authentication and claim workflow
 | Login says *Invalid email or password* for the demo accounts | Seed not loaded | Run `database/seed.sql` |
 | `relation "public.users" does not exist` | Schema not run | Run `database/schema.sql` |
 | Images not appearing | Bucket missing | Create the public `item-images` bucket (Step 4) |
+| Tables created but `ECONNRESET` while loading the seed | Pooler dropped the connection during one large batch | Run `npm run db:seed`, which sends one statement at a time and retries |
 | `EADDRINUSE: port 3000` | Something else is on port 3000 | `PORT=3001 npm start` |
 | Blank page, console shows 404 on `/js/...` | Opened `index.html` as a file | Always use `http://localhost:3000`, not `file://` |
 | `npm start` fails with *Cannot find module* | Dependencies missing | Run `npm install` inside the project folder |
