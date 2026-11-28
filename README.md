@@ -63,12 +63,15 @@ campus-lost-and-found/
 │   ├── login.html  register.html  dashboard.html  admin.html
 │   ├── css/styles.css
 │   └── js/  (api.js, auth.js, home.js, report.js, dashboard.js, admin.js)
+├── scripts/
+│   └── init-db.js                # creates the tables and loads seed data via DATABASE_URL
 ├── tests/
 │   ├── api.test.js               # 46-assertion integration suite
 │   └── fakeSupabase.js           # in-memory database stand-in for tests
 └── docs/
     ├── postman_collection.json   # Postman test suite
-    ├── SETUP_GUIDE.md            # Supabase + local setup, step by step
+    ├── VSCODE_SETUP.md           # full setup from VS Code, start to finish
+    ├── SETUP_GUIDE.md            # Supabase setup reference + troubleshooting
     ├── DEPLOYMENT_GUIDE.md       # GitHub + Render deployment
     └── POSTMAN_TESTING.md        # how to record testing evidence
 ```
@@ -81,18 +84,22 @@ campus-lost-and-found/
 # 1. Install dependencies
 npm install
 
-# 2. Create your environment file and fill in your Supabase keys
+# 2. Create your environment file and fill in your Supabase values
 cp .env.example .env
 
-# 3. Start the server
+# 3. Create the tables and load the sample data (no SQL editor needed)
+npm run db:init
+
+# 4. Start the server
 npm start
 # -> http://localhost:3000
 
-# 4. Run the automated API tests (no database needed)
+# 5. Run the automated tests (no database needed)
 npm test
+npm run test:postman
 ```
 
-The database must be initialised first — see **[docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md)** for the exact steps (create tables, load seed data, get your keys).
+Follow **[docs/VSCODE_SETUP.md](docs/VSCODE_SETUP.md)** for the complete walkthrough — installing Node, collecting your Supabase values, creating `.env`, initialising the database, pushing to GitHub and deploying to Render, all from the VS Code terminal.
 
 ---
 

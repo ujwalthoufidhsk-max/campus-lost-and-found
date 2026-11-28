@@ -33,6 +33,8 @@ The original archive was credited to another student (`package.json` author, `se
 | `docs/POSTMAN_TESTING.md` | How to run the collection and capture screenshots; test-case register |
 | `docs/SETUP_GUIDE.md` | Supabase schema loading, keys, `.env`, first login, troubleshooting |
 | `docs/DEPLOYMENT_GUIDE.md` | GitHub push and Render deployment, with a submission checklist |
+| `scripts/init-db.js` | `npm run db:init` — creates the tables and loads the seed data over a direct Postgres connection, so the Supabase SQL editor is never needed; verifies the bcrypt passwords afterwards |
+| `docs/VSCODE_SETUP.md` | Complete start-to-finish setup inside VS Code: install, keys, `.env`, database init, GitHub push, Render deploy |
 | `README.md` | Full project documentation, API reference, database design, security notes |
 
 ## Verified state
@@ -45,8 +47,8 @@ The original archive was credited to another student (`package.json` author, `se
 
 ## What you still must do (cannot be done from here)
 
-1. Load `database/schema.sql` then `database/seed.sql` into your Supabase project.
-2. Create `.env` with your Supabase URL and secret key.
+1. Create `.env` with your Supabase URL, secret key and `DATABASE_URL`.
+2. Run `npm run db:init` to create the tables and load the sample data.
 3. Run it locally and click through the flow once.
 4. Create the GitHub repository and push.
 5. Deploy to Render and put the live URL in the README.

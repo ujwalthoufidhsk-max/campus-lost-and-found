@@ -2,6 +2,8 @@
 
 Follow this in order. It takes about 15 minutes. Your Supabase project (`Sai_campus_lost_found`) already exists; you only need to load the schema and connect the app to it.
 
+> **Prefer to stay in VS Code?** Use **[VSCODE_SETUP.md](VSCODE_SETUP.md)** instead — it does everything below with `npm run db:init`, no SQL editor at all. The SQL-editor route is kept here as a reference.
+
 ---
 
 ## Step 1 — Collect your Supabase keys
